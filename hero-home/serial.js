@@ -102,6 +102,33 @@
     }
   };
 
+  const firmwareTargets = {
+    single: [
+      ["cboard_lower", "Classic · 正式下板"],
+      ["cboard_upper", "正式上板"],
+      ["heading", "Classic · 航向联调"],
+      ["tune", "Classic · T/H/R 调参"],
+      ["rate_step", "Classic · 角速度阶跃 R"],
+      ["imu", "Classic · IMU 只读"],
+      ["imu_rc", "Classic · 遥控 + IMU 只读"],
+      ["gimbal_pose", "Gimbal · 上板位置读取"],
+      ["gimbal", "Gimbal · 折叠角度环上板"],
+      ["gimbal_fold_lower", "Gimbal · 折叠角度环下板"],
+      ["gimbal_observe_upper", "Gimbal · 观察上板"],
+      ["gimbal_observe_lower", "Gimbal · 观察下板"],
+      ["shoot_upper", "Shoot · 摩擦轮观察上板"],
+      ["shoot_lower", "Shoot · 拨盘测试下板"],
+      ["remote", "Remote_Control · 桥接下板"]
+    ],
+    dual: [
+      ["dual_formal", "正式上下板"],
+      ["dual_gimbal_observe", "Gimbal · 双板只读观察"],
+      ["dual_fold_link", "航向 + 折叠联调"],
+      ["shoot", "Shoot · 上下板观察"],
+      ["dual_remote_fold", "遥控桥接 + 折叠"]
+    ]
+  };
+
   const typeCategory = {
     SYS: "system", IMU: "system", ET08: "classic", LOWER: "classic", CLASSIC: "classic",
     HEAD: "classic", TUNE: "classic", FOLD: "gimbal", FOLD_CTL: "gimbal", PITCH: "gimbal",
@@ -494,6 +521,19 @@
     $("#firmwareNote").textContent = preset.note;
   }
 
+  function updateFirmwareTargets() {
+    const target = $("#target");
+    const options = document.createDocumentFragment();
+    for (const [value, label] of firmwareTargets[readOption("boardMode")]) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      options.append(option);
+    }
+    target.replaceChildren(options);
+    updateCommands();
+  }
+
   async function copyCommand(index) {
     const preset = presets[readOption("target")];
     const command = index ? preset.upload : preset.build;
@@ -541,13 +581,14 @@
     });
   }
 
+  $("#boardMode").addEventListener("change", updateFirmwareTargets);
   $("#target").addEventListener("change", updateCommands);
   $("#copyBuild").addEventListener("click", () => copyCommand(0));
   $("#copyUpload").addEventListener("click", () => copyCommand(1));
 
   setConnected(false);
   updateConfigSummary();
-  updateCommands();
+  updateFirmwareTargets();
   clearSummary();
   renderGeneral();
   renderRm();

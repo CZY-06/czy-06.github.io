@@ -128,11 +128,35 @@
             <div class="body">
               <label class="field-label" for="target">测试项目</label>
               <select id="target">
-                <option value="cboard_lower">Classic · 正式下板</option><option value="heading">Classic · 航向联调</option><option value="tune">Classic · T/H/R 调参</option><option value="imu">Classic · IMU 只读</option><option value="gimbal">Gimbal · 折叠/俯仰</option><option value="shoot">Shoot · 上下板测试</option><option value="remote">Remote_Control · 桥接下板</option><option value="cboard_upper">正式上板</option>
+                <optgroup label="单板测试固件">
+                  <option value="cboard_lower">Classic · 正式下板</option>
+                  <option value="cboard_upper">正式上板</option>
+                  <option value="heading">Classic · 航向联调</option>
+                  <option value="tune">Classic · T/H/R 调参</option>
+                  <option value="rate_step">Classic · 角速度阶跃 R</option>
+                  <option value="imu">Classic · IMU 只读</option>
+                  <option value="imu_rc">Classic · 遥控 + IMU 只读</option>
+                  <option value="gimbal_pose">Gimbal · 上板位置读取</option>
+                  <option value="gimbal">Gimbal · 折叠角度环上板</option>
+                  <option value="gimbal_fold_lower">Gimbal · 折叠角度环下板</option>
+                  <option value="gimbal_observe_upper">Gimbal · 观察上板</option>
+                  <option value="gimbal_observe_lower">Gimbal · 观察下板</option>
+                  <option value="shoot_upper">Shoot · 摩擦轮观察上板</option>
+                  <option value="shoot_lower">Shoot · 拨盘测试下板</option>
+                  <option value="remote">Remote_Control · 桥接下板</option>
+                </optgroup>
+                <optgroup label="双板测试组合">
+                  <option value="dual_formal">双板 · 正式上下板</option>
+                  <option value="dual_gimbal_observe">双板 · Gimbal 只读观察</option>
+                  <option value="dual_fold_link">双板 · 航向 + 折叠联调</option>
+                  <option value="shoot">双板 · Shoot 上下板观察</option>
+                  <option value="dual_remote_fold">双板 · 遥控桥接 + 折叠</option>
+                </optgroup>
               </select>
               <div id="commands" class="build-command"></div>
               <div class="copy-row"><button id="copyBuild" type="button">复制编译命令</button><button id="copyUpload" type="button">复制烧录命令</button></div>
-              <div class="hint">网页仅复制命令，不会执行构建或烧录。</div>
+              <div class="hint firmware-note" id="firmwareNote"></div>
+              <div class="hint">命令需在 RM2027_CBorad 工程根目录执行。网页仅复制命令，不会执行构建或烧录。</div>
             </div>
           </section>
         </aside>

@@ -1,13 +1,105 @@
 (() => {
   const presets = {
-    cboard_lower: ["pio run -e cboard_lower", "pio run -e cboard_lower -t upload"],
-    heading: ["pio run -e cboard_heading_debug", "pio run -e cboard_heading_debug -t upload"],
-    tune: ["pio run -e cboard_heading_tune", "pio run -e cboard_heading_tune -t upload"],
-    imu: ["pio run -e cboard_imu_diag", "pio run -e cboard_imu_diag -t upload"],
-    gimbal: ["pio run -c Test/Gimbal/angle_platformio.ini -e cboard_upper", "pio run -c Test/Gimbal/angle_platformio.ini -e cboard_upper -t upload"],
-    shoot: ["pio run -c Test/Shoot/platformio.ini -e cboard_lower -e cboard_upper", "分别选择目标板并追加 -t upload"],
-    remote: ["pio run -c Test/Remote_Control/platformio.ini", "pio run -c Test/Remote_Control/platformio.ini -t upload"],
-    cboard_upper: ["pio run -e cboard_upper", "pio run -e cboard_upper -t upload"]
+    cboard_lower: {
+      build: "pio run -e cboard_lower",
+      upload: "pio run -e cboard_lower -t upload",
+      note: "单板下板正式固件。烧录前确认 DAP 连接的是下板。"
+    },
+    cboard_upper: {
+      build: "pio run -e cboard_upper",
+      upload: "pio run -e cboard_upper -t upload",
+      note: "单板上板正式固件。机构测试前先断开动力并支撑云台。"
+    },
+    heading: {
+      build: "pio run -e cboard_heading_debug",
+      upload: "pio run -e cboard_heading_debug -t upload",
+      note: "Classic 下板航向闭环联调，包含 IMU 与遥控桥接。"
+    },
+    tune: {
+      build: "pio run -e cboard_heading_tune",
+      upload: "pio run -e cboard_heading_tune -t upload",
+      note: "Classic 下板 T 轮速、H 航向、R 角速度调参固件。"
+    },
+    rate_step: {
+      build: "pio run -e cboard_rate_step_test",
+      upload: "pio run -e cboard_rate_step_test -t upload",
+      note: "Classic 下板角速度阶跃 R 独立测试，测试前架空底盘。"
+    },
+    imu: {
+      build: "pio run -e cboard_imu_diag",
+      upload: "pio run -e cboard_imu_diag -t upload",
+      note: "Classic 下板 BMI088 只读诊断，不启动 CAN 和电机。"
+    },
+    imu_rc: {
+      build: "pio run -e cboard_imu_rc_diag",
+      upload: "pio run -e cboard_imu_rc_diag -t upload",
+      note: "Classic 下板遥控行驶 + IMU 只读诊断，HEAD branch=0。"
+    },
+    gimbal_pose: {
+      build: "pio run -e cboard_gimbal_pose_read",
+      upload: "pio run -e cboard_gimbal_pose_read -t upload",
+      note: "Gimbal 上板 UART1 手动摆位与两轴位置读取，保持机构失能。"
+    },
+    gimbal: {
+      build: "pio run -c Test/Gimbal/angle_platformio.ini -e cboard_upper",
+      upload: "pio run -c Test/Gimbal/angle_platformio.ini -e cboard_upper -t upload",
+      note: "保留原有 Gimbal 折叠角度环上板固件。"
+    },
+    gimbal_fold_lower: {
+      build: "pio run -c Test/Gimbal/angle_platformio.ini -e cboard_lower",
+      upload: "pio run -c Test/Gimbal/angle_platformio.ini -e cboard_lower -t upload",
+      note: "Gimbal 折叠角度环的下板串口入口。"
+    },
+    gimbal_observe_upper: {
+      build: "pio run -c Test/Gimbal/platformio.ini -e cboard_upper",
+      upload: "pio run -c Test/Gimbal/platformio.ini -e cboard_upper -t upload",
+      note: "Gimbal 只读观察上板，查询折叠与俯仰轴并经 CAN1 回传。"
+    },
+    gimbal_observe_lower: {
+      build: "pio run -c Test/Gimbal/platformio.ini -e cboard_lower",
+      upload: "pio run -c Test/Gimbal/platformio.ini -e cboard_lower -t upload",
+      note: "Gimbal 只读观察下板，通过本板串口输出 FOLD / PITCH。"
+    },
+    shoot_upper: {
+      build: "pio run -c Test/Shoot/platformio.ini -e cboard_upper",
+      upload: "pio run -c Test/Shoot/platformio.ini -e cboard_upper -t upload",
+      note: "Shoot 上板摩擦轮反馈观察，当前发送零电流，不主动转动。"
+    },
+    shoot_lower: {
+      build: "pio run -c Test/Shoot/platformio.ini -e cboard_lower",
+      upload: "pio run -c Test/Shoot/platformio.ini -e cboard_lower -t upload",
+      note: "Shoot 下板 ID 5 运输拨盘测试，不初始化底盘轮和 Yaw。"
+    },
+    remote: {
+      build: "pio run -c Test/Remote_Control/platformio.ini -e cboard_gimbal_rc_lower",
+      upload: "pio run -c Test/Remote_Control/platformio.ini -e cboard_gimbal_rc_lower -t upload",
+      note: "保留原有 Remote_Control 遥控与云台桥接下板测试固件。"
+    },
+    dual_formal: {
+      build: "pio run -e cboard_upper -e cboard_lower",
+      upload: "pio run -e cboard_upper -t upload\npio run -e cboard_lower -t upload",
+      note: "正式上下板组合。烧录命令需分别连接对应板卡的 DAP 后逐条执行。"
+    },
+    dual_gimbal_observe: {
+      build: "pio run -c Test/Gimbal/platformio.ini -e cboard_upper -e cboard_lower",
+      upload: "pio run -c Test/Gimbal/platformio.ini -e cboard_upper -t upload\npio run -c Test/Gimbal/platformio.ini -e cboard_lower -t upload",
+      note: "Gimbal 双板只读回传组合。先烧上板，再烧下板，电脑连接下板串口。"
+    },
+    dual_fold_link: {
+      build: "pio run -e cboard_fold_angle_upper -e cboard_heading_debug",
+      upload: "pio run -e cboard_fold_angle_upper -t upload\npio run -e cboard_heading_debug -t upload",
+      note: "当前工程进度中的双板带载组合：上板折叠角度环 + 下板航向版。"
+    },
+    shoot: {
+      build: "pio run -c Test/Shoot/platformio.ini -e cboard_upper -e cboard_lower",
+      upload: "pio run -c Test/Shoot/platformio.ini -e cboard_upper -t upload\npio run -c Test/Shoot/platformio.ini -e cboard_lower -t upload",
+      note: "保留原有 Shoot 双板观察组合。每次只连接并烧录一块目标板。"
+    },
+    dual_remote_fold: {
+      build: "pio run -c Test/Remote_Control/platformio.ini -e cboard_gimbal_rc_lower\npio run -e cboard_fold_angle_upper",
+      upload: "pio run -e cboard_fold_angle_upper -t upload\npio run -c Test/Remote_Control/platformio.ini -e cboard_gimbal_rc_lower -t upload",
+      note: "Remote_Control 桥接下板 + 折叠控制上板。首轮联调请断开执行机构动力。"
+    }
   };
 
   const typeCategory = {
@@ -397,11 +489,14 @@
   }
 
   function updateCommands() {
-    $("#commands").textContent = presets[readOption("target")].join("\n\n");
+    const preset = presets[readOption("target")];
+    $("#commands").textContent = `编译\n${preset.build}\n\n烧录\n${preset.upload}`;
+    $("#firmwareNote").textContent = preset.note;
   }
 
   async function copyCommand(index) {
-    const command = presets[readOption("target")][index];
+    const preset = presets[readOption("target")];
+    const command = index ? preset.upload : preset.build;
     try {
       await navigator.clipboard.writeText(command);
       toast(index ? "烧录命令已复制" : "编译命令已复制");

@@ -88,6 +88,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; }
 .hint { color: var(--muted); font-size: 11px; line-height: 1.55; }
 .divider { height: 1px; margin: 5px 0; background: var(--line); }
 .build-command { padding: 10px; border-radius: 8px; background: #11191b; color: var(--accent); font: 11px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.firmware-note { padding: 8px 10px; border-left: 2px solid var(--warn); background: rgb(245 198 109 / .07); color: #d9d1bd; }
 .copy-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .copy-row button { font-size: 11px; }
 .config-list { display: grid; grid-template-columns: 1fr auto; gap: 0; margin: 0; padding: 8px 14px 12px; }

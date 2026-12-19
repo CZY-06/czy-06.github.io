@@ -19,10 +19,10 @@
       <a class="brand" href="./">CZY<span>的个人博客</span></a>
       <nav aria-label="主导航">
         <a href="./" aria-current="page">首页</a>
-        <a href="#notes">文章</a>
-        <a href="#projects">项目</a>
+        <a href="coming-soon/">文章</a>
+        <a href="coming-soon/">项目</a>
         <a href="serial-assistant/">串口助手</a>
-        <a href="#about">关于</a>
+        <a href="coming-soon/">关于</a>
       </nav>
       <a class="nav-github" href="https://github.com/CZY-06">GitHub <span aria-hidden="true">↗</span></a>
     </div>
@@ -42,28 +42,31 @@
     </form>
 
     <div class="intro-grid">
-      <section class="profile-card glass" id="about" aria-labelledby="profile-name">
+      <section class="profile-card glass" aria-labelledby="profile-name">
         <div class="profile-intro">
           <img class="profile-avatar" src="assets/profile-robot.jpg" alt="CZY 的机器人" width="80" height="80">
           <div>
             <h1 id="profile-name">CZY</h1>
-            <p>关于内容暂未填写。</p>
+            <p>记录嵌入式开发、机器人项目与调试笔记。</p>
           </div>
         </div>
         <div class="profile-links">
-          <span class="empty-pill">关于 · 暂无内容</span>
+          <a href="coming-soon/">开发笔记 <span aria-hidden="true">↓</span></a>
+          <a href="coming-soon/">项目记录 <span aria-hidden="true">↓</span></a>
           <a class="profile-github" href="https://github.com/CZY-06">GitHub <span aria-hidden="true">↗</span></a>
         </div>
       </section>
 
       <section class="quick-card glass" aria-labelledby="quick-title">
         <h2 id="quick-title">站点导航</h2>
-        <div class="quick-empty">
-          <span><strong>开发笔记</strong><small>暂无内容</small></span>
-        </div>
-        <div class="quick-empty">
-          <span><strong>项目记录</strong><small>暂无内容</small></span>
-        </div>
+        <a href="coming-soon/">
+          <span><strong>开发笔记</strong><small>内容准备中</small></span>
+          <span class="link-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a href="coming-soon/">
+          <span><strong>项目记录</strong><small>内容准备中</small></span>
+          <span class="link-arrow" aria-hidden="true">↗</span>
+        </a>
         <a href="serial-assistant/">
           <span><strong>串口助手</strong><small>串口收发、筛选与保存日志</small></span>
           <span class="link-arrow" aria-hidden="true">↗</span>
@@ -72,13 +75,16 @@
     </div>
 
     <div class="feature-grid">
-      <section class="feature-card empty-feature note-cover" id="notes" aria-labelledby="notes-title">
+      <a class="feature-card note-cover" href="coming-soon/"
+        data-search="开发笔记 文章 内容准备中">
+        <img src="WallPaper/web/3774904326.webp" alt="" width="2560" height="1440">
         <div class="feature-copy">
           <span class="feature-label">文章 · 开发笔记</span>
-          <h2 id="notes-title">暂无内容</h2>
-          <p>尚未发布文章或开发笔记。</p>
+          <h2>内容准备中</h2>
+          <p class="search-description">文章和开发笔记还在整理。</p>
         </div>
-      </section>
+        <span class="feature-arrow" aria-hidden="true">↗</span>
+      </a>
 
       <button class="feature-card wallpaper-cover" type="button" data-open-appearance>
         <img src="WallPaper/web/3537016317.webp" alt="" width="2560" height="1440">
@@ -89,13 +95,16 @@
         <span class="feature-arrow" aria-hidden="true">↗</span>
       </button>
 
-      <section class="feature-card empty-feature project-cover" id="projects" aria-labelledby="projects-title">
+      <a class="feature-card project-cover" href="coming-soon/"
+        data-search="项目 项目记录 内容准备中">
+        <img src="WallPaper/web/3663276539.webp" alt="" width="1920" height="1080" loading="lazy">
         <div class="feature-copy">
           <span class="feature-label">项目 · 项目记录</span>
-          <h2 id="projects-title">暂无内容</h2>
-          <p>尚未发布项目或项目记录。</p>
+          <h2>内容准备中</h2>
+          <p class="search-description">项目与项目记录还在整理。</p>
         </div>
-      </section>
+        <span class="feature-arrow" aria-hidden="true">↗</span>
+      </a>
 
       <a class="serial-card glass feature-card" href="serial-assistant/"
         data-search="调试工具 Web Serial 串口助手 串口 日志 DAP UART">

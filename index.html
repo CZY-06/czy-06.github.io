@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#161923">
-  <meta name="description" content="CZY 的个人博客，记录嵌入式开发、机器人项目与调试笔记。">
+  <meta name="description" content="CZY 的个人网站与开发工具。">
   <title>CZY 的个人博客</title>
   <link rel="preload" as="image" href="WallPaper/web/3812039068.webp">
   <link rel="stylesheet" href="site.css">
@@ -30,10 +30,10 @@
 
   <main class="wrap homepage" id="main">
     <form class="site-search" role="search">
-      <label class="visually-hidden" for="search-query">搜索站内文章与项目</label>
+      <label class="visually-hidden" for="search-query">搜索站内内容与工具</label>
       <div class="search-field glass">
         <span class="search-icon" aria-hidden="true"></span>
-        <input id="search-query" type="search" placeholder="搜索文章、项目或工具…" autocomplete="off" spellcheck="false">
+        <input id="search-query" type="search" placeholder="搜索站内内容或工具…" autocomplete="off" spellcheck="false">
       </div>
       <div class="search-results glass" id="search-results" hidden>
         <p id="search-status" role="status"></p>
@@ -47,26 +47,23 @@
           <img class="profile-avatar" src="assets/profile-robot.jpg" alt="CZY 的机器人" width="80" height="80">
           <div>
             <h1 id="profile-name">CZY</h1>
-            <p>记录嵌入式开发、机器人项目与调试笔记。</p>
+            <p>关于内容暂未填写。</p>
           </div>
         </div>
         <div class="profile-links">
-          <a href="#notes">开发笔记 <span aria-hidden="true">↓</span></a>
-          <a href="#projects">项目记录 <span aria-hidden="true">↓</span></a>
+          <span class="empty-pill">关于 · 暂无内容</span>
           <a class="profile-github" href="https://github.com/CZY-06">GitHub <span aria-hidden="true">↗</span></a>
         </div>
       </section>
 
       <section class="quick-card glass" aria-labelledby="quick-title">
         <h2 id="quick-title">站点导航</h2>
-        <a href="notes/cubeide-generated-files/">
-          <span><strong>开发笔记</strong><small>STM32CubeIDE 自动生成目录</small></span>
-          <span class="link-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a href="https://github.com/CZY-06/RM2027_Foot_Soldier">
-          <span><strong>RM2027 工程</strong><small>双 C 板代码与测试记录</small></span>
-          <span class="link-arrow" aria-hidden="true">↗</span>
-        </a>
+        <div class="quick-empty">
+          <span><strong>开发笔记</strong><small>暂无内容</small></span>
+        </div>
+        <div class="quick-empty">
+          <span><strong>项目记录</strong><small>暂无内容</small></span>
+        </div>
         <a href="serial-assistant/">
           <span><strong>串口助手</strong><small>串口收发、筛选与保存日志</small></span>
           <span class="link-arrow" aria-hidden="true">↗</span>
@@ -75,16 +72,13 @@
     </div>
 
     <div class="feature-grid">
-      <a class="feature-card note-cover" id="notes" href="notes/cubeide-generated-files/"
-        data-search="开发笔记 文章 STM32 CubeMX FreeRTOS Middlewares 自动生成">
-        <img src="WallPaper/web/3774904326.webp" alt="" width="2560" height="1440">
+      <section class="feature-card empty-feature note-cover" id="notes" aria-labelledby="notes-title">
         <div class="feature-copy">
-          <span class="feature-label">开发笔记</span>
-          <h2>CubeIDE 自动生成了什么？</h2>
-          <p class="search-description">从一次 FreeRTOS 路径报错说起，弄清生成目录、工程配置和自有代码的边界。</p>
+          <span class="feature-label">文章 · 开发笔记</span>
+          <h2 id="notes-title">暂无内容</h2>
+          <p>尚未发布文章或开发笔记。</p>
         </div>
-        <span class="feature-arrow" aria-hidden="true">↗</span>
-      </a>
+      </section>
 
       <button class="feature-card wallpaper-cover" type="button" data-open-appearance>
         <img src="WallPaper/web/3537016317.webp" alt="" width="2560" height="1440">
@@ -95,16 +89,13 @@
         <span class="feature-arrow" aria-hidden="true">↗</span>
       </button>
 
-      <a class="feature-card project-cover" id="projects" href="https://github.com/CZY-06/RM2027_Foot_Soldier"
-        data-search="开源项目 工程记录 RoboMaster RM2027 底盘 云台 C板">
-        <img src="WallPaper/web/3663276539.webp" alt="" width="1920" height="1080" loading="lazy">
+      <section class="feature-card empty-feature project-cover" id="projects" aria-labelledby="projects-title">
         <div class="feature-copy">
-          <span class="feature-label">开源项目</span>
-          <h2>RM2027 工程记录</h2>
-          <p class="search-description">双 C 板项目的模块封装、工程进度和测试流程。</p>
+          <span class="feature-label">项目 · 项目记录</span>
+          <h2 id="projects-title">暂无内容</h2>
+          <p>尚未发布项目或项目记录。</p>
         </div>
-        <span class="feature-arrow" aria-hidden="true">↗</span>
-      </a>
+      </section>
 
       <a class="serial-card glass feature-card" href="serial-assistant/"
         data-search="调试工具 Web Serial 串口助手 串口 日志 DAP UART">

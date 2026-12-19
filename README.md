@@ -1,8 +1,8 @@
 # CZY 的个人博客
 
-首页记录嵌入式开发、机器人项目和调试笔记。[串口助手](serial-assistant/) 使用 Chrome 或 Edge 的 Web Serial API，可通过 HTTPS 或 localhost 访问。
+首页的文章、开发笔记、项目、项目记录和关于栏目目前均为空。[串口助手](serial-assistant/) 使用 Chrome 或 Edge 的 Web Serial API，可通过 HTTPS 或 localhost 访问。
 
-首页卡片布局参考 [XinghuisamaBlogs](https://github.com/heiehiehi/XinghuisamaBlogs)。搜索框可以查找本站已有的文章、项目和工具，壁纸画廊可打开外观设置。
+首页卡片布局参考 [XinghuisamaBlogs](https://github.com/heiehiehi/XinghuisamaBlogs)。搜索框只会列出已发布内容，壁纸画廊可打开外观设置。
 
 ## 本地预览
 

@@ -1,4 +1,4 @@
-# CZY 的个人博客
+# HERO之家
 
 首页的文章、开发笔记、项目、项目记录和关于栏目目前均为空，相关入口统一跳转到 `coming-soon/` 施工页。[串口助手](serial-assistant/) 使用 Chrome 或 Edge 的 Web Serial API，可通过 HTTPS 或 localhost 访问。
 

@@ -1,6 +1,6 @@
 # HERO之家
 
-首页的文章、开发笔记、项目、项目记录和关于栏目目前均为空，分别使用 `articles/`、`projects/` 和 `about/` 独立施工页。[串口助手](serial-assistant/) 使用 Chrome 或 Edge 的 Web Serial API，可通过 HTTPS 或 localhost 访问。
+首页的文章、开发笔记、项目、项目记录和关于栏目目前均为空，分别使用 `articles/`、`projects/` 和 `about/` 独立施工页。[串口助手](hero-home/) 支持通用串口与 RoboMaster 调试两种模式，使用 Chrome 或 Edge 的 Web Serial API，可通过 HTTPS 或 localhost 访问。
 
 首页卡片布局参考 [XinghuisamaBlogs](https://github.com/heiehiehi/XinghuisamaBlogs)。搜索框只会列出已发布内容，壁纸画廊可打开外观设置。
 
@@ -22,4 +22,4 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 追加背景时使用对应 `id` 命名 WebP 和 `-thumb.webp`。有同名 WebM 时在清单中加 `"video": true`。首页默认动态壁纸使用 `"scene": "mist"`，关闭播放后会显示同一张静态底图。
 
-串口助手的新地址为 `/serial-assistant/`，之前的链接仍会通过 `/serial-console/` 跳转。
+串口助手的地址为 `/hero-home/`。

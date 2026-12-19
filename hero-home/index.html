@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11191b">
+  <meta name="description" content="支持通用串口收发与 RoboMaster 调试的浏览器串口助手。">
+  <title>串口助手 · HERO之家</title>
+  <link rel="stylesheet" href="serial.css">
+  <link rel="stylesheet" href="../appearance.css">
+  <script src="../wallpapers.js?v=3" defer></script>
+  <script src="serial.js" defer></script>
+</head>
+<body data-appearance="serial">
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <a class="mark" href="../" aria-label="返回 HERO之家">S</a>
+        <div>
+          <h1>串口助手</h1>
+          <div class="subtitle" id="modeSubtitle">通用串口收发</div>
+        </div>
+      </div>
+      <div class="connection"><span id="led" class="led"></span><span id="connectionState">未连接</span></div>
+      <div class="actions"><button id="connect" class="primary">连接串口</button><button id="disconnect" class="quiet" disabled>断开</button></div>
+    </header>
+
+    <section class="mode-switch" aria-label="助手模式">
+      <label for="assistantMode">助手模式</label>
+      <select id="assistantMode">
+        <option value="general">通用串口助手</option>
+        <option value="rm">RoboMaster 串口调试助手</option>
+      </select>
+      <span id="modeDescription">适用于常规串口设备与文本协议</span>
+    </section>
+
+    <section class="setup" aria-label="串口参数">
+      <label for="baud">波特率</label>
+      <select id="baud" class="serial-option"><option>115200</option><option>100000</option><option>230400</option><option>57600</option><option>38400</option><option>19200</option><option>9600</option></select>
+      <label for="dataBits">数据位</label>
+      <select id="dataBits" class="serial-option compact"><option value="8">8</option><option value="7">7</option></select>
+      <label for="stopBits">停止位</label>
+      <select id="stopBits" class="serial-option compact"><option value="1">1</option><option value="2">2</option></select>
+      <label for="parity">校验</label>
+      <select id="parity" class="serial-option"><option value="none">无</option><option value="even">偶校验</option><option value="odd">奇校验</option></select>
+      <label for="flowControl">流控</label>
+      <select id="flowControl" class="serial-option"><option value="none">无</option><option value="hardware">硬件</option></select>
+      <label for="ending">发送结束符</label>
+      <select id="ending"><option value="\r\n">CRLF</option><option value="\n">LF</option><option value="\r">CR</option><option value="">无</option></select>
+      <span class="spacer"></span>
+      <button id="pause" class="quiet" disabled>暂停显示</button><button id="save" class="quiet" disabled>保存日志</button><button id="clear" class="quiet">清空</button>
+    </section>
+
+    <div class="mode-view" data-view="general">
+      <div class="layout">
+        <main class="column">
+          <section class="panel">
+            <div class="panel-head"><h2>串口日志</h2><span id="generalStats" class="meta">0 行 · 0 B</span></div>
+            <div class="toolbar">
+              <div class="filters" aria-label="收发方向">
+                <button class="filter active" type="button" data-general-filter="all">全部</button>
+                <button class="filter" type="button" data-general-filter="rx">接收</button>
+                <button class="filter" type="button" data-general-filter="tx">发送</button>
+              </div>
+              <input id="generalSearch" class="search" type="search" placeholder="搜索日志内容" aria-label="搜索通用串口日志">
+            </div>
+            <div id="generalLog" class="log" aria-live="polite"></div>
+          </section>
+        </main>
+
+        <aside class="column side">
+          <section class="panel">
+            <div class="panel-head"><h2>发送数据</h2><span class="meta">当前串口</span></div>
+            <div class="body">
+              <label class="field-label" for="generalCommand">文本内容</label>
+              <div class="command-row"><input id="generalCommand" placeholder="输入内容后回车发送" autocomplete="off" disabled><button id="generalSend" class="primary" disabled>发送</button></div>
+              <div class="hint">使用上方选择的结束符发送文本。连接串口后参数会锁定，断开后可重新设置。</div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>当前配置</h2><span class="meta">Web Serial</span></div>
+            <dl class="config-list" id="configSummary"></dl>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <div class="mode-view" data-view="rm" hidden>
+      <div class="layout">
+        <main class="column">
+          <section class="panel">
+            <div class="panel-head"><h2>RoboMaster 实时状态</h2><span id="rmLineCount" class="meta">0 行</span></div>
+            <div class="cards">
+              <article class="card"><div class="card-top"><span>遥控 / 底盘</span><span id="tag-classic" class="kind">—</span></div><div id="value-classic" class="value">等待数据</div><div id="detail-classic" class="detail">ET08 / LOWER</div></article>
+              <article class="card"><div class="card-top"><span>航向</span><span id="tag-heading" class="kind">—</span></div><div id="value-heading" class="value">等待数据</div><div id="detail-heading" class="detail">HEAD / TUNE</div></article>
+              <article class="card"><div class="card-top"><span>云台</span><span id="tag-gimbal" class="kind">—</span></div><div id="value-gimbal" class="value">等待数据</div><div id="detail-gimbal" class="detail">FOLD / PITCH</div></article>
+              <article class="card"><div class="card-top"><span>IMU / Shoot / 系统</span><span id="tag-system" class="kind">—</span></div><div id="value-system" class="value">等待数据</div><div id="detail-system" class="detail">IMU / SHOOT / SYS</div></article>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>RoboMaster 日志</h2><span id="rmByteCount" class="meta">0 B</span></div>
+            <div class="toolbar">
+              <div class="filters" aria-label="RoboMaster 日志分类">
+                <button class="filter active" type="button" data-rm-filter="all">全部</button><button class="filter" type="button" data-rm-filter="classic">Classic</button><button class="filter" type="button" data-rm-filter="gimbal">Gimbal</button><button class="filter" type="button" data-rm-filter="shoot">Shoot</button><button class="filter" type="button" data-rm-filter="system">系统</button>
+              </div>
+              <input id="rmSearch" class="search" type="search" placeholder="搜索字段或日志内容" aria-label="搜索 RoboMaster 日志">
+            </div>
+            <div id="rmLog" class="log" aria-live="polite"></div>
+          </section>
+        </main>
+
+        <aside class="column side">
+          <section class="panel">
+            <div class="panel-head"><h2>发送调试命令</h2><span class="meta">当前串口</span></div>
+            <div class="body">
+              <label class="field-label" for="rmCommand">命令文本</label>
+              <div class="command-row"><input id="rmCommand" placeholder="输入命令后回车" autocomplete="off" disabled><button id="rmSend" class="primary" disabled>发送</button></div>
+              <div class="hint">阶跃、调参等命令可能触发机构运动。发送前确认固件、支撑状态与可用空间。</div>
+              <div class="divider"></div>
+              <div class="filters"><button class="filter quick" type="button" data-value="!">! 急停</button><button class="filter quick" type="button" data-value="x">x 解除</button><button class="filter quick" type="button" data-value="A">A 联动</button><button class="filter quick" type="button" data-value="C">C 底盘</button><button class="filter quick" type="button" data-value="G">G 云台</button><button class="filter quick" type="button" data-value="D">D 拨盘</button></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>测试固件</h2><span class="meta">复制命令到终端</span></div>
+            <div class="body">
+              <label class="field-label" for="target">测试项目</label>
+              <select id="target">
+                <option value="cboard_lower">Classic · 正式下板</option><option value="heading">Classic · 航向联调</option><option value="tune">Classic · T/H/R 调参</option><option value="imu">Classic · IMU 只读</option><option value="gimbal">Gimbal · 折叠/俯仰</option><option value="shoot">Shoot · 上下板测试</option><option value="remote">Remote_Control · 桥接下板</option><option value="cboard_upper">正式上板</option>
+              </select>
+              <div id="commands" class="build-command"></div>
+              <div class="copy-row"><button id="copyBuild" type="button">复制编译命令</button><button id="copyUpload" type="button">复制烧录命令</button></div>
+              <div class="hint">网页仅复制命令，不会执行构建或烧录。</div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <div class="footnote">Web Serial 需要支持该接口的 Chrome 或 Edge，并通过 HTTPS 或 localhost 访问。串口由浏览器独占，连接前请关闭其他串口软件。</div>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>

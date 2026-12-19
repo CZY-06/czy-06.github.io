@@ -1,6 +1,6 @@
 # HERO之家
 
-首页的文章、开发笔记、项目、项目记录和关于栏目目前均为空，相关入口统一跳转到 `coming-soon/` 施工页。[串口助手](serial-assistant/) 使用 Chrome 或 Edge 的 Web Serial API，可通过 HTTPS 或 localhost 访问。
+首页的文章、开发笔记、项目、项目记录和关于栏目目前均为空，分别使用 `articles/`、`projects/` 和 `about/` 独立施工页。[串口助手](serial-assistant/) 使用 Chrome 或 Edge 的 Web Serial API，可通过 HTTPS 或 localhost 访问。
 
 首页卡片布局参考 [XinghuisamaBlogs](https://github.com/heiehiehi/XinghuisamaBlogs)。搜索框只会列出已发布内容，壁纸画廊可打开外观设置。
 

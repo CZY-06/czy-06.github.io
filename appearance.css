@@ -9,7 +9,10 @@ body[data-appearance] {
   display: flow-root;
 }
 
-body[data-appearance="notes"] {
+body[data-appearance="notes"],
+body[data-appearance="articles"],
+body[data-appearance="projects"],
+body[data-appearance="about"] {
   --wallpaper: url("WallPaper/web/3537016317.webp");
   --wallpaper-shade: linear-gradient(130deg, rgb(12 18 14 / .23), rgb(12 18 14 / .47));
 }

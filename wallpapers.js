@@ -3,6 +3,9 @@
   const pages = {
     home: { label: "首页", id: "3812039068", title: "Gateway to the Unknown", scene: "mist" },
     notes: { label: "文章页", id: "3537016317", title: "富士山与河口湖" },
+    articles: { label: "文章", id: "3537016317", title: "富士山与河口湖" },
+    projects: { label: "项目", id: "3537016317", title: "富士山与河口湖" },
+    about: { label: "关于", id: "3537016317", title: "富士山与河口湖" },
     serial: { label: "串口助手", id: "3660373677", title: "Spider-Man" }
   };
   const body = document.body;

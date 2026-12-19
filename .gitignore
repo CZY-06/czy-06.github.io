@@ -1,0 +1,3 @@
+# Keep original Wallpaper Engine folders local and track the export notes.
+/WallPaper/DATA/*
+!/WallPaper/DATA/背景异常说明.md

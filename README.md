@@ -1,3 +1,25 @@
-# czy-06.github.io
+# CZY 的个人博客
 
-RM2027 C 板串口测试面板见 [serial-console/](serial-console/)。该网页使用浏览器 Web Serial API 连接 DAP，需在支持 Web Serial 的 Chrome/Edge 和 HTTPS 或 localhost 环境中运行。
+首页记录嵌入式开发、机器人项目和调试笔记。[串口助手](serial-assistant/) 使用 Chrome 或 Edge 的 Web Serial API，可通过 HTTPS 或 localhost 访问。
+
+首页卡片布局参考 [XinghuisamaBlogs](https://github.com/heiehiehi/XinghuisamaBlogs)。搜索框可以查找本站已有的文章、项目和工具，壁纸画廊可打开外观设置。
+
+## 本地预览
+
+从网站根目录启动静态服务器，再在浏览器中打开 `http://localhost:8000/`。
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+## 外观设置
+
+首页、文章页和串口助手的右下角都有「设置」。壁纸、动态开关和模糊强度随页面保存到当前浏览器。「恢复本页默认」只重置当前页面。首页默认使用 `3812039068`（Gateway to the Unknown），文章页默认是富士山与河口湖，串口助手默认是 Spider-Man。系统开启减少动态效果时，背景默认静止。
+
+`WallPaper/web/` 保存 WebP 底图、缩略图、静音循环 WebM 和 `catalog.json`。缩略图仅用于设置面板。静态壁纸保持不动，动态壁纸播放视频或场景雾效。原始素材存放于本地 `WallPaper/DATA/`。Wallpaper Engine 场景导出完成后需要对照原预览检查构图。低清或构图不完整的条目标为 `previewOnly` 并从选择器隐藏。
+
+逐项排查结果和恢复条件见[背景异常说明](WallPaper/DATA/背景异常说明.md)。
+
+追加背景时使用对应 `id` 命名 WebP 和 `-thumb.webp`。有同名 WebM 时在清单中加 `"video": true`。首页默认动态壁纸使用 `"scene": "mist"`，关闭播放后会显示同一张静态底图。
+
+串口助手的新地址为 `/serial-assistant/`，之前的链接仍会通过 `/serial-console/` 跳转。

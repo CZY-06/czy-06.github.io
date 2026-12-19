@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151916">
+  <title>CubeIDE 自动生成了什么？ · CZY Blog</title>
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../appearance.css">
+  <script src="../../wallpapers.js?v=2" defer></script>
+</head>
+<body data-appearance="notes">
+  <main class="article wrap">
+    <a class="back-link" href="../../#notes">← 返回文章与项目</a>
+    <h1>CubeIDE 自动生成了什么？</h1>
+    <p>整理 FreeRTOS 时，我把 <code>Middlewares/</code> 误当成别人手写的模块，搬进了自己的业务目录。重新点生成之后，旧目录又出现，工程的包含路径也跟着变了。这次把目录的分工记下来，方便下次接手时从配置入口查起。</p>
+
+    <h2>生成代码与编译产物</h2>
+    <ul>
+      <li><code>.ioc</code> 保存引脚、外设、时钟和 RTOS 的配置。修改后通过 Generate Code 更新工程。</li>
+      <li><code>Core/</code> 包含生成的初始化、任务入口和启动代码，工程也可能在这里保留自己的板级头文件。</li>
+      <li><code>Drivers/</code> 提供 HAL、CMSIS 和器件定义。启用 FreeRTOS 并选择复制库文件时，生成器把内核与适配层放在 <code>Middlewares/</code>。</li>
+      <li><code>Debug/</code> 和 <code>Release/</code> 保存构建文件、目标文件和固件等产物，可以从源码重新构建。</li>
+    </ul>
+
+    <h2>业务代码放在哪里</h2>
+    <p>我的工程把业务实现留在 <code>Extern/</code>，由应用层组织调用。需要从生成代码接入时，只在对应的 <code>USER CODE</code> 区放头文件和调用。CubeIDE 和 PlatformIO 都使用 <code>Middlewares/</code> 里的同一份 FreeRTOS。</p>
+
+    <h2>重新生成后怎么核对</h2>
+    <p>先看 Git diff，确认保留的业务入口和包含路径，再做一次干净构建。如果提示找不到 <code>FreeRTOS.h</code>，先核对磁盘目录与构建配置指向的是不是同一份库。</p>
+    <p><a href="https://github.com/CZY-06/RM2027_Foot_Soldier">查看 RM2027 工程仓库 ↗</a></p>
+  </main>
+</body>
+</html>

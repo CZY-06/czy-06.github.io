@@ -16,14 +16,21 @@
   const motionKey = `czy-blog-wallpaper-motion:${page}`;
   const defaultBlur = 0;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const constrainedDevice = (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
   const title = document.querySelector("#wallpaper-title");
   const buttons = new Map();
   let selected = defaults;
   let pendingImage;
   let catalog;
+  let activeImageLayer = 0;
+  let transitionTimer;
+  const warmedWallpapers = new Set();
 
   body.insertAdjacentHTML("beforeend", `
-    <video class="wallpaper-video" aria-hidden="true" muted loop playsinline hidden></video>
+    <div class="wallpaper-image is-active" aria-hidden="true"></div>
+    <div class="wallpaper-image" aria-hidden="true"></div>
+    <video class="wallpaper-video" aria-hidden="true" muted loop playsinline preload="auto"></video>
     <div class="wallpaper-mist" aria-hidden="true"></div>
     <button class="appearance-toggle" id="open-wallpapers" type="button" aria-haspopup="dialog" aria-controls="wallpaper-picker">
       <span aria-hidden="true">⚙</span> 设置
@@ -64,9 +71,12 @@
   const blurValue = document.querySelector("#blur-value");
   const motion = document.querySelector("#wallpaper-motion");
   const filters = document.querySelector(".wallpaper-filters");
+  const imageLayers = [...document.querySelectorAll(".wallpaper-image")];
   const video = document.querySelector(".wallpaper-video");
   video.muted = true;
   let currentVideo;
+
+  imageLayers[0].style.backgroundImage = `url("${wallpaperPath(defaults.id)}")`;
 
   function readPreference(key) {
     try {
@@ -89,6 +99,7 @@
     const amount = blur.valueAsNumber;
     blurValue.textContent = `${amount} px`;
     body.style.setProperty("--wallpaper-blur", `${amount}px`);
+    body.dataset.wallpaperBlur = amount > 0 ? "on" : "off";
     if (remember) savePreference(blurKey, amount);
   }
 
@@ -96,12 +107,20 @@
     return new URL(`${id}${thumbnail ? "-thumb" : ""}.webp`, assetRoot).href;
   }
 
+  function warmWallpaper(wallpaper) {
+    if (warmedWallpapers.has(wallpaper.id)) return;
+    warmedWallpapers.add(wallpaper.id);
+    const image = new Image();
+    image.decoding = "async";
+    image.src = wallpaperPath(wallpaper.id);
+  }
+
   function playVideo() {
     const source = currentVideo;
     if (!source || document.hidden) return;
     video.play().catch(() => {
       if (source === currentVideo) {
-        video.hidden = true;
+        video.classList.remove("is-playing");
         body.dataset.motion = "off";
         if (!document.hidden) status.textContent = `${selected.title} · 视频暂未播放，显示静态底图`;
       }
@@ -113,13 +132,13 @@
     const nextVideo = motion.checked && selected.video &&
       new URL(`${selected.id}.webm`, assetRoot).href;
     body.dataset.motion = motion.checked && selected.scene === "mist" ? "mist" : "off";
-    if (nextVideo && nextVideo === currentVideo && !video.hidden) body.dataset.motion = "video";
+    if (nextVideo && nextVideo === currentVideo && video.classList.contains("is-playing")) body.dataset.motion = "video";
     if (nextVideo === currentVideo) return;
     currentVideo = nextVideo;
-    video.hidden = true;
+    video.classList.remove("is-playing");
     if (nextVideo) {
       video.src = nextVideo;
-      playVideo();
+      video.load();
     } else if (video.hasAttribute("src")) {
       video.pause();
       video.removeAttribute("src");
@@ -139,10 +158,31 @@
     const image = new Image();
     pendingImage = image;
     status.textContent = `正在加载 ${wallpaper.title}…`;
-    image.addEventListener("load", () => {
+    image.addEventListener("load", async () => {
+      if (pendingImage !== image) return;
+      try {
+        await image.decode();
+      } catch {
+        // load 事件已确认图片可用，旧浏览器可继续切换。
+      }
       if (pendingImage !== image) return;
       selected = wallpaper;
-      body.style.setProperty("--wallpaper", `url("${url}")`);
+      const previousLayer = imageLayers[activeImageLayer];
+      const nextLayerIndex = activeImageLayer === 0 ? 1 : 0;
+      const nextLayer = imageLayers[nextLayerIndex];
+      nextLayer.style.backgroundImage = `url("${url}")`;
+      nextLayer.getBoundingClientRect();
+      previousLayer.classList.add("is-transitioning");
+      nextLayer.classList.add("is-transitioning");
+      nextLayer.classList.add("is-active");
+      previousLayer.classList.remove("is-active");
+      activeImageLayer = nextLayerIndex;
+      clearTimeout(transitionTimer);
+      transitionTimer = setTimeout(() => {
+        if (!previousLayer.classList.contains("is-active")) previousLayer.style.backgroundImage = "none";
+        previousLayer.classList.remove("is-transitioning");
+        nextLayer.classList.remove("is-transitioning");
+      }, 650);
       updateMotion();
       if (title) title.textContent = wallpaper.title;
       status.textContent = `当前壁纸：${wallpaper.title}`;
@@ -166,6 +206,8 @@
       button.dataset.type = wallpaper.video || wallpaper.scene ? "dynamic" : "static";
       button.setAttribute("aria-pressed", String(wallpaper.id === selected.id));
       button.addEventListener("click", () => applyWallpaper(wallpaper, true));
+      button.addEventListener("pointerenter", () => warmWallpaper(wallpaper), { once: true });
+      button.addEventListener("focus", () => warmWallpaper(wallpaper), { once: true });
 
       const thumbnail = document.createElement("img");
       thumbnail.src = wallpaperPath(wallpaper.id, true);
@@ -232,18 +274,25 @@
   });
   reducedMotion.addEventListener("change", () => {
     if (readPreference(motionKey) === null) {
-      motion.checked = !reducedMotion.matches;
+      motion.checked = !reducedMotion.matches && !constrainedDevice;
       updateMotion();
     }
   });
+  video.addEventListener("canplay", () => {
+    if (currentVideo && video.currentSrc === currentVideo) playVideo();
+  });
   video.addEventListener("playing", () => {
     if (!currentVideo || video.currentSrc !== currentVideo) return;
-    video.hidden = false;
+    video.classList.add("is-playing");
     body.dataset.motion = "video";
+  });
+  video.addEventListener("waiting", () => {
+    video.classList.remove("is-playing");
+    if (currentVideo) body.dataset.motion = "off";
   });
   video.addEventListener("error", () => {
     if (currentVideo && video.error) {
-      video.hidden = true;
+      video.classList.remove("is-playing");
       body.dataset.motion = "off";
       status.textContent = `${selected.title} · 视频加载失败，显示静态底图`;
     }
@@ -255,7 +304,7 @@
   });
   document.querySelector("#reset-wallpaper").addEventListener("click", () => {
     applyBlur(defaultBlur, true);
-    motion.checked = !reducedMotion.matches;
+    motion.checked = !reducedMotion.matches && !constrainedDevice;
     try {
       localStorage.removeItem(motionKey);
     } catch {
@@ -266,7 +315,10 @@
   });
 
   const savedMotion = readPreference(motionKey);
-  motion.checked = savedMotion === null ? !reducedMotion.matches : savedMotion === "on";
+  motion.checked = savedMotion === null ? !reducedMotion.matches && !constrainedDevice : savedMotion === "on";
+  if (savedMotion === null && constrainedDevice) {
+    status.textContent = "已根据设备性能默认使用静态背景，可在设置中开启动态效果。";
+  }
   applyBlur(readPreference(blurKey) ?? defaultBlur, false);
   updateMotion();
   const savedId = readPreference(wallpaperKey);

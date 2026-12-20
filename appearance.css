@@ -26,18 +26,10 @@ body[data-appearance="serial"] {
   --wallpaper-shade: linear-gradient(150deg, rgb(11 20 25 / .24), rgb(11 20 25 / .47));
 }
 
-body[data-appearance]::before,
 body[data-appearance]::after {
   content: "";
   position: fixed;
   pointer-events: none;
-}
-
-body[data-appearance]::before {
-  z-index: -3;
-  inset: calc(-2 * var(--wallpaper-blur));
-  background: #202824 var(--wallpaper) center / cover no-repeat;
-  filter: blur(var(--wallpaper-blur));
 }
 
 body[data-appearance]::after {
@@ -46,23 +38,37 @@ body[data-appearance]::after {
   background: var(--wallpaper-shade);
 }
 
-.wallpaper-video, .wallpaper-mist {
+.wallpaper-image, .wallpaper-video, .wallpaper-mist {
   position: fixed;
-  z-index: -2;
   pointer-events: none;
 }
 
+.wallpaper-image {
+  z-index: -3;
+  inset: calc(-2 * var(--wallpaper-blur));
+  background: #202824 center / cover no-repeat;
+  opacity: 0;
+  transition: opacity .52s ease;
+  contain: strict;
+}
+
+.wallpaper-image.is-active { opacity: 1; }
+.wallpaper-image.is-transitioning { will-change: opacity; }
+
 .wallpaper-video {
+  z-index: -2;
   inset: calc(-2 * var(--wallpaper-blur));
   width: calc(100% + 4 * var(--wallpaper-blur));
   height: calc(100% + 4 * var(--wallpaper-blur));
   object-fit: cover;
-  filter: blur(var(--wallpaper-blur));
+  opacity: 0;
+  transition: opacity .42s ease;
 }
 
-.wallpaper-video[hidden] { display: none; }
+.wallpaper-video.is-playing { opacity: 1; }
+body[data-wallpaper-blur="on"] :is(.wallpaper-image, .wallpaper-video) { filter: blur(var(--wallpaper-blur)); }
 
-.wallpaper-mist { display: none; }
+.wallpaper-mist { z-index: -2; display: none; }
 body[data-motion="mist"] .wallpaper-mist {
   display: block;
   inset: 16% -12% -13%;
@@ -181,4 +187,8 @@ body[data-appearance="home"] .appearance-dialog button { background: #1f263a; }
   .appearance-dialog { padding: 14px; }
   .wallpaper-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   body[data-appearance="serial"] .shell > header { flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallpaper-image, .wallpaper-video { transition-duration: .01ms; }
 }

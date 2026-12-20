@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="serial.css">
   <link rel="stylesheet" href="../appearance.css">
   <script src="../wallpapers.js?v=3" defer></script>
-  <script src="serial.js" defer></script>
+  <script src="serial.js?v=2" defer></script>
 </head>
 <body data-appearance="serial">
   <div class="shell">
@@ -126,17 +126,23 @@
           <section class="panel">
             <div class="panel-head"><h2>测试固件</h2><span class="meta">复制命令到终端</span></div>
             <div class="body">
-              <label class="field-label" for="boardMode">板卡模式</label>
+              <label class="field-label" for="boardMode">烧录方式</label>
               <select id="boardMode">
-                <option value="single">单板测试</option>
-                <option value="dual">双板测试</option>
+                <option value="single">单 DAP · 下板转发</option>
+                <option value="dual">双 DAP · 分别通过 SWD</option>
               </select>
-              <label class="field-label" for="target">测试固件</label>
+              <div id="dapSerials" class="dap-serials" hidden>
+                <label class="field-label" for="lowerDapSerial">下板 DAP USB 序列号</label>
+                <input id="lowerDapSerial" type="text" autocomplete="off" spellcheck="false">
+                <label class="field-label" for="upperDapSerial">上板 DAP USB 序列号</label>
+                <input id="upperDapSerial" type="text" autocomplete="off" spellcheck="false">
+              </div>
+              <label class="field-label" for="target">上下板固件方案</label>
               <select id="target"></select>
               <div id="commands" class="build-command"></div>
-              <div class="copy-row"><button id="copyBuild" type="button">复制编译命令</button><button id="copyUpload" type="button">复制烧录命令</button></div>
+              <div class="copy-row"><button id="copyBuild" type="button">复制编译命令</button><button id="copyUpload" type="button" disabled>复制烧录命令</button></div>
               <div class="hint firmware-note" id="firmwareNote"></div>
-              <div class="hint">命令需在 RM2027_CBorad 工程根目录执行。网页仅复制命令，不会执行构建或烧录。</div>
+              <div class="hint">两板须先安装配套引导。烧录前断开网页串口，在 RM2027_CBorad 工程根目录运行复制的命令。</div>
             </div>
           </section>
         </aside>

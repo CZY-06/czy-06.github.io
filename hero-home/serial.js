@@ -1,133 +1,18 @@
 (() => {
-  const presets = {
-    cboard_lower: {
-      build: "pio run -e cboard_lower",
-      upload: "pio run -e cboard_lower -t upload",
-      note: "单板下板正式固件。烧录前确认 DAP 连接的是下板。"
-    },
-    cboard_upper: {
-      build: "pio run -e cboard_upper",
-      upload: "pio run -e cboard_upper -t upload",
-      note: "单板上板正式固件。机构测试前先断开动力并支撑云台。"
-    },
-    heading: {
-      build: "pio run -e cboard_heading_debug",
-      upload: "pio run -e cboard_heading_debug -t upload",
-      note: "Classic 下板航向闭环联调，包含 IMU 与遥控桥接。"
-    },
-    tune: {
-      build: "pio run -e cboard_heading_tune",
-      upload: "pio run -e cboard_heading_tune -t upload",
-      note: "Classic 下板 T 轮速、H 航向、R 角速度调参固件。"
-    },
-    rate_step: {
-      build: "pio run -e cboard_rate_step_test",
-      upload: "pio run -e cboard_rate_step_test -t upload",
-      note: "Classic 下板角速度阶跃 R 独立测试，测试前架空底盘。"
-    },
-    imu: {
-      build: "pio run -e cboard_imu_diag",
-      upload: "pio run -e cboard_imu_diag -t upload",
-      note: "Classic 下板 BMI088 只读诊断，不启动 CAN 和电机。"
-    },
-    imu_rc: {
-      build: "pio run -e cboard_imu_rc_diag",
-      upload: "pio run -e cboard_imu_rc_diag -t upload",
-      note: "Classic 下板遥控行驶 + IMU 只读诊断，HEAD branch=0。"
-    },
-    gimbal_pose: {
-      build: "pio run -e cboard_gimbal_pose_read",
-      upload: "pio run -e cboard_gimbal_pose_read -t upload",
-      note: "Gimbal 上板 UART1 手动摆位与两轴位置读取，保持机构失能。"
-    },
-    gimbal: {
-      build: "pio run -c Test/Gimbal/angle_platformio.ini -e cboard_upper",
-      upload: "pio run -c Test/Gimbal/angle_platformio.ini -e cboard_upper -t upload",
-      note: "保留原有 Gimbal 折叠角度环上板固件。"
-    },
-    gimbal_fold_lower: {
-      build: "pio run -c Test/Gimbal/angle_platformio.ini -e cboard_lower",
-      upload: "pio run -c Test/Gimbal/angle_platformio.ini -e cboard_lower -t upload",
-      note: "Gimbal 折叠角度环的下板串口入口。"
-    },
-    gimbal_observe_upper: {
-      build: "pio run -c Test/Gimbal/platformio.ini -e cboard_upper",
-      upload: "pio run -c Test/Gimbal/platformio.ini -e cboard_upper -t upload",
-      note: "Gimbal 只读观察上板，查询折叠与俯仰轴并经 CAN1 回传。"
-    },
-    gimbal_observe_lower: {
-      build: "pio run -c Test/Gimbal/platformio.ini -e cboard_lower",
-      upload: "pio run -c Test/Gimbal/platformio.ini -e cboard_lower -t upload",
-      note: "Gimbal 只读观察下板，通过本板串口输出 FOLD / PITCH。"
-    },
-    shoot_upper: {
-      build: "pio run -c Test/Shoot/platformio.ini -e cboard_upper",
-      upload: "pio run -c Test/Shoot/platformio.ini -e cboard_upper -t upload",
-      note: "Shoot 上板摩擦轮反馈观察，当前发送零电流，不主动转动。"
-    },
-    shoot_lower: {
-      build: "pio run -c Test/Shoot/platformio.ini -e cboard_lower",
-      upload: "pio run -c Test/Shoot/platformio.ini -e cboard_lower -t upload",
-      note: "Shoot 下板 ID 5 运输拨盘测试，不初始化底盘轮和 Yaw。"
-    },
-    remote: {
-      build: "pio run -c Test/Remote_Control/platformio.ini -e cboard_gimbal_rc_lower",
-      upload: "pio run -c Test/Remote_Control/platformio.ini -e cboard_gimbal_rc_lower -t upload",
-      note: "保留原有 Remote_Control 遥控与云台桥接下板测试固件。"
-    },
-    dual_formal: {
-      build: "pio run -e cboard_upper -e cboard_lower",
-      upload: "pio run -e cboard_upper -t upload\npio run -e cboard_lower -t upload",
-      note: "正式上下板组合。烧录命令需分别连接对应板卡的 DAP 后逐条执行。"
-    },
-    dual_gimbal_observe: {
-      build: "pio run -c Test/Gimbal/platformio.ini -e cboard_upper -e cboard_lower",
-      upload: "pio run -c Test/Gimbal/platformio.ini -e cboard_upper -t upload\npio run -c Test/Gimbal/platformio.ini -e cboard_lower -t upload",
-      note: "Gimbal 双板只读回传组合。先烧上板，再烧下板，电脑连接下板串口。"
-    },
-    dual_fold_link: {
-      build: "pio run -e cboard_fold_angle_upper -e cboard_heading_debug",
-      upload: "pio run -e cboard_fold_angle_upper -t upload\npio run -e cboard_heading_debug -t upload",
-      note: "当前工程进度中的双板带载组合：上板折叠角度环 + 下板航向版。"
-    },
-    shoot: {
-      build: "pio run -c Test/Shoot/platformio.ini -e cboard_upper -e cboard_lower",
-      upload: "pio run -c Test/Shoot/platformio.ini -e cboard_upper -t upload\npio run -c Test/Shoot/platformio.ini -e cboard_lower -t upload",
-      note: "保留原有 Shoot 双板观察组合。每次只连接并烧录一块目标板。"
-    },
-    dual_remote_fold: {
-      build: "pio run -c Test/Remote_Control/platformio.ini -e cboard_gimbal_rc_lower\npio run -e cboard_fold_angle_upper",
-      upload: "pio run -e cboard_fold_angle_upper -t upload\npio run -c Test/Remote_Control/platformio.ini -e cboard_gimbal_rc_lower -t upload",
-      note: "Remote_Control 桥接下板 + 折叠控制上板。首轮联调请断开执行机构动力。"
-    }
-  };
-
-  const firmwareTargets = {
-    single: [
-      ["cboard_lower", "Classic · 正式下板"],
-      ["cboard_upper", "正式上板"],
-      ["heading", "Classic · 航向联调"],
-      ["tune", "Classic · T/H/R 调参"],
-      ["rate_step", "Classic · 角速度阶跃 R"],
-      ["imu", "Classic · IMU 只读"],
-      ["imu_rc", "Classic · 遥控 + IMU 只读"],
-      ["gimbal_pose", "Gimbal · 上板位置读取"],
-      ["gimbal", "Gimbal · 折叠角度环上板"],
-      ["gimbal_fold_lower", "Gimbal · 折叠角度环下板"],
-      ["gimbal_observe_upper", "Gimbal · 观察上板"],
-      ["gimbal_observe_lower", "Gimbal · 观察下板"],
-      ["shoot_upper", "Shoot · 摩擦轮观察上板"],
-      ["shoot_lower", "Shoot · 拨盘测试下板"],
-      ["remote", "Remote_Control · 桥接下板"]
-    ],
-    dual: [
-      ["dual_formal", "正式上下板"],
-      ["dual_gimbal_observe", "Gimbal · 双板只读观察"],
-      ["dual_fold_link", "航向 + 折叠联调"],
-      ["shoot", "Shoot · 上下板观察"],
-      ["dual_remote_fold", "遥控桥接 + 折叠"]
-    ]
-  };
+  const firmwareProfiles = [
+    ["default", "日常 · 遥控与折叠联调", "遥控桥接下板配对折叠角度环上板，从下板 UART1 查看状态。"],
+    ["integrated", "整车 · 航向与云台联调", "航向遥控下板配对折叠角度环上板。"],
+    ["classic", "Classic · 基础上下板", "基础底盘下板配对基础上板。"],
+    ["imu", "Classic · IMU 只读", "从下板 UART1 读取 BMI088 的采样和静止漂移。"],
+    ["imu-rc", "Classic · 遥控与 IMU", "观察下板轮速和 IMU 反馈，HEAD branch=0。"],
+    ["heading", "Classic · 航向闭环", "从下板 UART1 查看 HEAD 航向状态和四轮反馈。"],
+    ["tune", "Classic · T/H/R 调参", "从下板 UART1 采集 TUNE，T、H、R 是动作测试命令。"],
+    ["rate-step", "Classic · R 角速度阶跃", "从下板 UART1 采集角速度阶跃响应。"],
+    ["gimbal", "Gimbal · 双轴位置回传", "上板在失能状态下读折叠与俯仰位置，经 CAN1 转给下板 UART1，观察 FOLD 和 PITCH。"],
+    ["gimbal-angle", "Gimbal · 折叠角度环", "从下板 UART1 查看 FOLD_CTL。该方案使用当前工程的角度环标定。"],
+    ["shoot", "Shoot · 上下板反馈观察", "下板 UART1 查看拨盘反馈，上板 UART1 查看摩擦轮反馈。"],
+    ["remote", "Remote_Control · 遥控桥接", "遥控桥接下板配对折叠角度环上板，从下板 UART1 观察接管和回传。"]
+  ];
 
   const typeCategory = {
     SYS: "system", IMU: "system", ET08: "classic", LOWER: "classic", CLASSIC: "classic",
@@ -515,31 +400,54 @@
     updateStats();
   }
 
-  function updateCommands() {
-    const preset = presets[readOption("target")];
-    $("#commands").textContent = `编译\n${preset.build}\n\n烧录\n${preset.upload}`;
-    $("#firmwareNote").textContent = preset.note;
+  function firmwareCommands() {
+    const profile = readOption("target");
+    const dual = readOption("boardMode") === "dual";
+    const lower = readOption("lowerDapSerial").trim();
+    const upper = readOption("upperDapSerial").trim();
+    const validSerial = /^[A-Za-z0-9_-]+$/;
+    const canUpload = !dual || (validSerial.test(lower) && validSerial.test(upper) && lower !== upper);
+    const entry = dual ? "./flash dual" : "./flash";
+    const selection = dual || profile !== "default" ? ` --profile ${profile}` : "";
+    const build = `${entry} check${selection}`;
+    const probes = dual && canUpload ? ` --lower-serial=${lower} --upper-serial=${upper}` : "";
+    return { build, upload: canUpload ? `${entry}${selection}${probes}` : "" };
   }
 
-  function updateFirmwareTargets() {
-    const target = $("#target");
+  function updateCommands() {
+    const { build, upload } = firmwareCommands();
+    const dual = readOption("boardMode") === "dual";
+    const [, , note] = firmwareProfiles.find(([value]) => value === readOption("target"));
+    $("#dapSerials").hidden = !dual;
+    $("#copyUpload").disabled = !upload;
+    $("#commands").textContent = `编译与打包
+${build}
+
+烧录
+${upload || "请填写两只不同的 DAP USB 序列号"}`;
+    const wiring = dual ? "两只 DAP 的 SWD 分别接对应板卡。" : "DAP 的 SWD 和 UART1 接下板，两板 CAN1 相连。";
+    $("#firmwareNote").textContent = `${wiring}${note}`;
+  }
+
+  function initFirmwareTargets() {
     const options = document.createDocumentFragment();
-    for (const [value, label] of firmwareTargets[readOption("boardMode")]) {
+    for (const [value, label] of firmwareProfiles) {
       const option = document.createElement("option");
       option.value = value;
       option.textContent = label;
       options.append(option);
     }
-    target.replaceChildren(options);
+    $("#target").replaceChildren(options);
     updateCommands();
   }
 
-  async function copyCommand(index) {
-    const preset = presets[readOption("target")];
-    const command = index ? preset.upload : preset.build;
+  async function copyCommand(uploadSelected) {
+    const { build, upload } = firmwareCommands();
+    const command = uploadSelected ? upload : build;
+    if (!command) return;
     try {
       await navigator.clipboard.writeText(command);
-      toast(index ? "烧录命令已复制" : "编译命令已复制");
+      toast(uploadSelected ? "烧录命令已复制" : "编译命令已复制");
     } catch {
       toast("复制失败，请手动选择命令");
     }
@@ -581,14 +489,16 @@
     });
   }
 
-  $("#boardMode").addEventListener("change", updateFirmwareTargets);
+  $("#boardMode").addEventListener("change", updateCommands);
+  $("#lowerDapSerial").addEventListener("input", updateCommands);
+  $("#upperDapSerial").addEventListener("input", updateCommands);
   $("#target").addEventListener("change", updateCommands);
-  $("#copyBuild").addEventListener("click", () => copyCommand(0));
-  $("#copyUpload").addEventListener("click", () => copyCommand(1));
+  $("#copyBuild").addEventListener("click", () => copyCommand(false));
+  $("#copyUpload").addEventListener("click", () => copyCommand(true));
 
   setConnected(false);
   updateConfigSummary();
-  updateFirmwareTargets();
+  initFirmwareTargets();
   clearSummary();
   renderGeneral();
   renderRm();

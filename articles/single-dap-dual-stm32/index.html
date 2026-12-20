@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161923">
+  <meta name="description" content="单 DAP 烧录实践：一只下载器更新两块 STM32">
+  <title>单 DAP 烧录实践：一只下载器更新两块 STM32 · HERO之家</title>
+  <link rel="preload" as="image" href="../../WallPaper/web/3537016317.webp">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../appearance.css">
+  <script src="../../wallpapers.js?v=3" defer></script>
+</head>
+<body data-appearance="notes">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">HERO之家</a>
+      <nav aria-label="主导航">
+        <a href="../../">首页</a>
+        <a href="../" aria-current="page">文章</a>
+        <a href="../../projects/">项目</a>
+        <a href="../../hero-home/">串口助手</a>
+        <a href="../../about/">关于</a>
+      </nav>
+      <a class="nav-github" href="https://github.com/CZY-06">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="article wrap">
+    <a class="back-link" href="../">← 返回文章列表</a>
+    <p class="article-meta">RoboMaster / 嵌入式 · 2026年12月20日</p>
+    <h1>单 DAP 烧录实践：一只下载器更新两块 STM32</h1>
+    <p>本文基于小登的 <code>RM2027_Foot_Soldier</code> 项目，介绍双 C 板如何通过一只 DAP 完成固件更新。源码和操作说明见 GitHub 上的 <a href="https://github.com/CZY-06/RM2027_Foot_Soldier/tree/main/RM2027_CBorad/Flashing_Methods/Single_DAP" target="_blank" rel="noreferrer">单 DAP 烧录目录</a>。</p>
+    <p>公开版可按本文使用 <code>./flash check</code> 和 <code>./flash</code>。文中的模块测试命令和 <code>upper-app.bin</code> 以包含 <code>profiles.py</code> 的版本为准。可在工程根目录运行 <code>./flash --help</code>，确认当前版本是否支持 <code>--profile</code>。</p>
+    <p>调试双板系统时，我经常需要在底盘航向、云台位置回传和整车联调之间切换。原先逐板烧录，每次都要确认 SWD 接的是哪块板。一次云台测试里，我选了上板位置读取固件，DAP 却仍接在下板。下板运行了上板程序，串口照样输出 <code>FOLD</code> 和 <code>PITCH</code>，两轴反馈计数却一直是零。后来用 SWD 读回才确认，普通上传还覆盖了下板的引导程序。</p>
+    <p>为此，RM2027 把日常烧录收敛到一个入口。完成首次安装后，一只 DAP 留在下板，就能切换整套上下板固件。</p>
+    <p><strong>CRC32 是什么？</strong> CRC32（32 位循环冗余校验）根据一段数据计算出一个 32 位的校验值，日志里通常显示为 8 位十六进制数，例如 <code>92a4de0a</code>。以上板固件为例，电脑打包时把应用内容的 CRC32 写入镜像头。上板收齐数据后，再根据收到的应用内容算一遍，两次算出的值一致才通过这项校验。上下板各自跟本次构建的对应镜像核对。</p>
+    <h2>1. 什么是单 DAP 烧录</h2>
+    <p>这里的 DAP 指电脑用 USB 连接的 CMSIS-DAP 调试器。项目用它的 SWD 访问下板，同时用同一只探针的虚拟串口和下板 UART1 通信。上下板原本就用 CAN1 交换数据，升级时也复用这条总线。</p>
+    <p>单 DAP 说的是<strong>只用一只外部探针</strong>。两块 C 板各有自己的引导程序和应用，分别负责本板的工作。一条 <code>./flash</code> 命令会选定一对配套固件，按上板、下板的顺序处理。模块测试也沿用这个入口，选不同的 <code>--profile</code> 即可。</p>
+    <h2>2. 基本原理</h2>
+    <pre><code class="language-text">电脑（./flash）
+       │ USB
+       ▼
+一只 CMSIS-DAP
+       ├─ SWD ───────────→ 下板：复位、写入并校验下板应用
+       └─ 虚拟串口 ───────→ 下板 UART1：下板引导转发升级数据
+                                         │ CAN1
+                                         ▼
+                            上板：暂存、校验、安装并启动上板应用</code></pre>
+    <ol>
+    <li><strong>准备固件。</strong> 上位机编译所选方案，为上下板生成角色标记、应用长度和 CRC32。默认方案和各测试方案使用同样的应用分区布局。</li>
+    <li><strong>让下板进入引导。</strong> 脚本先通过 SWD 核对下板引导标记，再复位下板。下板引导在启动窗口内从 UART1 发出就绪信号，并将收到的升级请求转发到 CAN1。</li>
+    <li><strong>先安装上板应用。</strong> 运行中的上板应用接到升级请求后复位，进入自己的引导。上板把收到的应用先写入暂存区，校验通过后再安装到应用区。脚本随后等待上板重启，并向运行中的应用查询目标 CRC32。</li>
+    <li><strong>再处理下板。</strong> 上板应用确认响应后，脚本才通过 SWD 写入或校验下板应用，复位后读取向量表偏移寄存器 <code>VTOR</code>，确认是否已切换到应用的向量表。同版本且校验通过时跳过对应板的擦写。</li>
+    </ol>
+    <p>这样即使上板更新失败，脚本也会在写入下板应用之前停下。两板依次切换，因此升级过程中要让执行机构保持断电。</p>
+    <h2>3. 内部由哪些部分组成</h2>
+    <div class="table-wrap"><table><thead><tr><th>模块</th><th>项目中的位置</th><th>职责</th></tr></thead><tbody>
+    <tr><td>统一入口</td><td><code>flash</code></td><td>选择单 DAP、双 DAP 或手动升级入口</td></tr>
+    <tr><td>自动升级脚本</td><td><code>Flashing_Methods/Single_DAP/auto.py</code></td><td>编排构建、探针选择、上板 CAN1 更新和下板 SWD 校验</td></tr>
+    <tr><td>测试方案</td><td><code>Flashing_Methods/Single_DAP/profiles.py</code></td><td>把 <code>gimbal</code>、<code>heading</code>、<code>integrated</code> 等方案映射到配套构建环境</td></tr>
+    <tr><td>镜像打包与串口传输</td><td><code>Flashing_Methods/Single_DAP/can_update.py</code></td><td>生成镜像头，传输数据块并处理应答</td></tr>
+    <tr><td>板端引导</td><td><code>Flashing_Methods/Single_DAP/board.c</code>、<code>update.c</code></td><td>下板转发，上板接收并安装，启动前校验应用</td></tr>
+    <tr><td>上板自动进入引导</td><td><code>Flashing_Methods/Single_DAP/auto_boot.c</code></td><td>运行中处理进入引导和应用 CRC32 查询</td></tr>
+    <tr><td>应用链接布局</td><td><code>scripts/platformio_link.py</code></td><td>将应用链接到分区地址，加入角色标记</td></tr>
+    </tbody></table></div>
+    <h3>Flash 分区与生成文件</h3>
+    <p>两板的引导占用 Flash 起始处的前 64 KiB。应用头从 <code>0x08010000</code> 开始，预留 512 字节，应用正文及向量表从 <code>0x08010200</code> 开始。上板另用 <code>0x08080000</code> 起的扇区 8 暂存升级镜像。应用在构建时就按这个地址链接，换个文件名无法让普通裸机固件适配分区。</p>
+    <div class="table-wrap"><table><thead><tr><th>生成文件</th><th>内容和用途</th></tr></thead><tbody>
+    <tr><td><code>upper.iap</code></td><td>12 字节传输头加上板应用，经下板转发到上板</td></tr>
+    <tr><td><code>lower-app.bin</code></td><td>512 字节 Flash 应用头区加下板应用，日常通过 SWD 写入下板应用分区</td></tr>
+    <tr><td><code>upper-app.bin</code></td><td>带 Flash 应用头的上板应用，供双 DAP 分区方式直接写入</td></tr>
+    <tr><td><code>upper-factory.bin</code>、<code>lower-factory.bin</code></td><td>各板的引导与应用，用于首次安装或恢复。上板完整镜像还会清除旧暂存镜像的安装状态</td></tr>
+    </tbody></table></div>
+    <h3>同一份应用如何打成两种格式</h3>
+    <p>下面省略角色、长度和向量表的输入校验，展示上板应用在串口传输和 SWD 分区写入时如何复用同一份正文。CRC32 按补齐后的应用正文计算。</p>
+    <pre><code class="language-python">import struct
+import zlib
+
+
+def pack_upper_application(application: bytes) -&gt; tuple[bytes, bytes]:
+    application += b&quot;\xff&quot; * (-len(application) % 4)
+    header = struct.pack(
+        &quot;&lt;4sII&quot;, b&quot;CUP1&quot;, len(application), zlib.crc32(application)
+    )
+    can_package = header + application
+    swd_image = header.ljust(0x200, b&quot;\xff&quot;) + application
+    return can_package, swd_image</code></pre>
+    <p><code>&lt;4sII</code> 表示小端格式的 4 字节角色标记、32 位长度和 32 位 CRC32。接收端能据此核对镜像是否完整。写入 Flash 时，512 字节应用头区让正文落到约定的向量表地址。</p>
+    <p>主机脚本最关键的调用顺序如下。这是 <code>auto.py</code> 的节选，<code>dap</code> 是已选定的下板探针，<code>image</code> 是已校验的上板应用正文。</p>
+    <pre><code class="language-python">with serial.Serial(dap.device, 115200, timeout=0.05, write_timeout=1,
+                   exclusive=True) as port:
+    swd(dap, guard(False) + &quot;reset run&quot;)
+    update_upper(port, image)
+finish_lower(dap)</code></pre>
+    <p><code>update_upper()</code> 会等到运行中的上板应用返回版本确认。它抛出异常时，流程会停在那里，<code>finish_lower()</code> 也就不会执行。</p>
+    <h2>4. 怎么用</h2>
+    <h3>首次安装</h3>
+    <p>以 Linux 为例，需要 PlatformIO、Python 3、pyserial 和 OpenOCD。工程脚本也能查找 PlatformIO 自带的 OpenOCD。本文使用带虚拟串口的 Horco CMSIS-DAP，当前脚本按 USB VID/PID <code>faed:4870</code> 识别该型号。换用其他探针时，要核对脚本的探针筛选条件以及 SWD、串口的可用性。</p>
+    <p>先进入 <code>RM2027_CBorad/</code> 工程根目录，构建两块板的完整镜像。</p>
+    <pre><code class="language-bash">./flash check</code></pre>
+    <p>默认输出到 <code>.pio/auto-images/</code>，指定 <code>--profile</code> 时输出到 <code>.pio/single-dap/&lt;profile&gt;/</code>。逐板接 SWD，先各自备份完整 Flash，再核对实体板和镜像名。两条安装命令都需要 <code>openocd</code> 在 <code>PATH</code> 中。先把 SWD 接到实体上板，上电后写入上板镜像。</p>
+    <pre><code class="language-bash">openocd -f interface/cmsis-dap.cfg -c &#x27;transport select swd&#x27; \
+  -f target/stm32f4x.cfg \
+  -c &#x27;program .pio/auto-images/upper-factory.bin verify reset exit 0x08000000&#x27;</code></pre>
+    <p>确认上板校验成功后断电，把 SWD 移到实体下板。给下板上电后写入下板镜像。</p>
+    <pre><code class="language-bash">openocd -f interface/cmsis-dap.cfg -c &#x27;transport select swd&#x27; \
+  -f target/stm32f4x.cfg \
+  -c &#x27;program .pio/auto-images/lower-factory.bin verify reset exit 0x08000000&#x27;</code></pre>
+    <p>下板校验成功后让 DAP 留在下板，并接好下板 UART1 与两板 CAN1。等两板应用启动后执行 <code>./flash</code>，检查整条升级链路。已装下板引导 <code>BLO2</code>、只需迁移上板引导的情况，可以将 SWD 接到上板后运行 <code>./flash setup</code>。该入口接受已有 <code>BUP3</code> 或 <code>BUP4</code> 的上板，保留暂存区和尾部数据。</p>
+    <h3>日常切换测试固件</h3>
+    <p>下板 SWD 和 UART1 接同一只 DAP。UART1 用 3.3 V TTL，DAP 的 TX 接下板 PB7，RX 接下板 PA9，并共地，串口为 <code>115200 8N1</code>。两块控制板都要供电，CAN1 的 CANH 对 CANH、CANL 对 CANL，并按总线拓扑接好端接。烧录前关闭串口助手，再从工程根目录运行所需命令。</p>
+    <div class="table-wrap"><table><thead><tr><th>要做什么</th><th>命令</th></tr></thead><tbody>
+    <tr><td>只编译并打包默认方案</td><td><code>./flash check</code></td></tr>
+    <tr><td>更新默认遥控与折叠联调方案</td><td><code>./flash</code></td></tr>
+    <tr><td>只编译并打包云台位置回传</td><td><code>./flash check --profile gimbal</code></td></tr>
+    <tr><td>更新云台双轴位置回传</td><td><code>./flash --profile gimbal</code></td></tr>
+    <tr><td>更新云台折叠角度环测试</td><td><code>./flash --profile gimbal-angle</code></td></tr>
+    <tr><td>更新底盘航向测试</td><td><code>./flash --profile heading</code></td></tr>
+    <tr><td>更新整车航向与云台联调</td><td><code>./flash --profile integrated</code></td></tr>
+    </tbody></table></div>
+    <p>如果电脑插着两只 DAP，使用下面的方式明确指定下板探针。序列号可在 <code>/dev/serial/by-id/</code> 核对，以实际 SWD 接线为准。</p>
+    <pre><code class="language-bash">./flash --profile gimbal --serial &#x27;下板DAP的USB序列号&#x27;</code></pre>
+    <p>看到“上板应用已响应”和“下板应用校验完成，已跳转”后，再打开下板串口查看业务状态。例如 <code>gimbal</code> 方案从下板 UART1 输出 <code>FOLD</code> 和 <code>PITCH</code>，在两轴失能的观察测试里，<code>link=1</code> 表示收到了上板数据，<code>online=1</code>、<code>pmaxRead=1</code> 和持续增长的 <code>frames</code> 用来核对电机反馈。</p>
+    <h2>5. 注意事项</h2>
+    <ul>
+    <li><strong>认准实体板。</strong> 构建环境名决定固件的角色，SWD 接线决定实际写入哪块板。项目已在 PlatformIO 构建脚本中拦截普通 <code>-t upload</code>。用 CubeIDE 或其他烧录器时，仍要核对文件和目标地址。</li>
+    <li><strong>分清验证范围。</strong> <code>./flash check</code> 只编译和打包。工程记录已确认实板自动流程中的同版本唤起、跳过擦写与双板校验，也记录了 <code>gimbal</code> 方案的静止位置回传。自动流程跨版本的完整擦写、实板断电恢复和带载控制效果仍需单独验证。</li>
+    <li><strong>升级中保持两块控制板稳定供电。</strong> 断开执行机构动力并支撑机构。上板在传输中断时保留原应用，安装中断后可尝试从已校验的暂存镜像恢复。下板直接写入应用区。任一板应用无法启动时，可用 SWD 恢复对应板，保留首次安装前的 Flash 备份。</li>
+    <li><strong>按错误出现的位置排查。</strong> 下板就绪信号缺失时先查虚拟串口、权限、占用和 UART1 接线。下板已就绪但上板无响应时，再查上板供电、CAN1 和上板引导及应用版本。</li>
+    <li><strong>使用可信固件。</strong> CRC32 用于检出传输或存储损坏。这条升级链路用于可信本地总线与可信固件。</li>
+    </ul>
+    <h2>参考资料</h2>
+    <ul>
+    <li>RM2027 工程《单 DAP 双 C 板升级、自动启动与接口说明》《工程问题记录》与第 3 节列出的源码。</li>
+    <li>SWD 与可选串口功能见 Arm 的 <a href="https://arm-software.github.io/CMSIS-DAP/latest/index.html" target="_blank" rel="noreferrer">CMSIS-DAP 概述</a>。</li>
+    <li>STM32F407 的 Flash 扇区布局见 ST 的 <a href="https://www.st.com/resource/en/reference_manual/dm00031020-stm32f10x-microcontrollers-stmicroelectronics.pdf" target="_blank" rel="noreferrer">RM0090 参考手册</a>。</li>
+    <li><code>program</code> 的校验、复位和 <code>.bin</code> 地址参数见 <a href="https://www.openocd.org/doc/html/Flash-Programming.html" target="_blank" rel="noreferrer">OpenOCD 用户指南</a>。</li>
+    </ul>
+  </main>
+</body>
+</html>

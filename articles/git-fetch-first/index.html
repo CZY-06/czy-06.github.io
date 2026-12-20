@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161923">
+  <meta name="description" content="Git 推送提示 fetch first 后怎么做">
+  <title>Git 推送提示 fetch first 后怎么做 · HERO之家</title>
+  <link rel="preload" as="image" href="../../WallPaper/web/3537016317.webp">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../appearance.css">
+  <script src="../../wallpapers.js?v=3" defer></script>
+</head>
+<body data-appearance="notes">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">HERO之家</a>
+      <nav aria-label="主导航">
+        <a href="../../">首页</a>
+        <a href="../" aria-current="page">文章</a>
+        <a href="../../projects/">项目</a>
+        <a href="../../hero-home/">串口助手</a>
+        <a href="../../about/">关于</a>
+      </nav>
+      <a class="nav-github" href="https://github.com/CZY-06">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="article wrap">
+    <a class="back-link" href="../">← 返回文章列表</a>
+    <p class="article-meta">Git / 开发工具 · 2026年12月20日</p>
+    <h1>Git 推送提示 fetch first 后怎么做</h1>
+    <p>这次我在电脑上提交了 RM2027 的烧录代码，GitHub 上则通过网页多了一份《新步兵交接1219.md》。这两份改动都需要保留，所以先把 GitHub 上的改动合到电脑里，再推送。</p>
+    <p>最容易混淆的是前两步。<code>fetch</code> 只下载 GitHub 上的提交，编辑器里的文件保持原样。<code>merge</code> 才会把下载的内容合进当前分支，改到相应的文件。</p>
+    <p>这四步也适用于其他 Git 工程。下面用 RM2027 的 <code>origin/main</code> 演示，文末有换工程时替换仓库名和分支名的例子。</p>
+    <h2>第一步 · 下载 GitHub 上的改动</h2>
+    <p>在项目目录打开终端，先执行 <code>git status</code>。确认显示当前分支是 <code>main</code>，记下自己正在编辑的文件。接着下载 GitHub 上的提交。</p>
+    <pre><code class="language-bash">git fetch origin</code></pre>
+    <p><code>origin</code> 是这个仓库给 GitHub 地址起的名字。下载成功后，Git 用 <code>origin/main</code> 记录刚从 GitHub 看到的 <code>main</code>。</p>
+    <h2>第二步 · 看 GitHub 这次改了什么</h2>
+    <pre><code class="language-bash">git -c core.quotePath=false diff --name-status HEAD...origin/main</code></pre>
+    <p>这条命令直接列出 GitHub 这边新增、修改或删除的文件。<code>HEAD</code> 在这里指电脑上当前的提交。前面的 <code>-c core.quotePath=false</code> 让中文文件名直接显示。</p>
+    <p>这次清单只有下面一行。</p>
+    <pre><code class="language-text">A    RM2027_CBorad/Connection_area/新步兵交接1219.md</code></pre>
+    <p><code>A</code> 代表新增。这次远程只加了一份交接文档，我手上的改动没有碰到这个文件，所以可以继续合并。下次如果清单里出现你正在编辑的同一个文件，先把自己的内容另存一份，再查看对方改了哪里。</p>
+    <h2>第三步 · 把 GitHub 上的改动合进来</h2>
+    <pre><code class="language-bash">git merge --no-edit origin/main</code></pre>
+    <p>这一步会更新电脑上的项目文件。这次 Git 只加进来一份交接文档，本地已经提交的烧录代码也保留了。终端出现 <code>Merge made by ...</code> 就表示合并成功。再执行 <code>git status</code>，核对自己原来正在编辑的文件。如果合并提示 <code>CONFLICT</code>，先停在这一步，用 <code>git status</code> 找到冲突文件，处理完再推送。</p>
+    <h2>第四步 · 把合并结果推回 GitHub</h2>
+    <pre><code class="language-bash">git push origin main</code></pre>
+    <p>推送成功后，GitHub 的 <code>main</code> 就同时有烧录代码和交接文档。还在编辑、尚未提交的改动留在电脑上。如果这时又遇到 <code>fetch first</code>，回到第一步重新看 GitHub 上多了什么。</p>
+    <h2>换一个工程时，命令怎么改</h2>
+    <p>在那个工程的目录里，先执行这两条命令。</p>
+    <pre><code class="language-bash">git status -sb
+git remote -v</code></pre>
+    <ul>
+    <li><code>git status -sb</code> 的第一行显示当前本地分支。例如 <code>## dev...team/dev</code> 中，左边的 <code>dev</code> 是本地分支，右边的 <code>team/dev</code> 是它跟踪的远程分支。</li>
+    <li><code>git remote -v</code> 会列出远程仓库名和地址。看标有 <code>(push)</code> 的一行，确认哪个名字对应你要推送的仓库。</li>
+    </ul>
+    <p>假设你在本地 <code>dev</code> 分支，刚才执行 <code>git push team dev</code> 遇到了 <code>fetch first</code>。远程仓库名就是 <code>team</code>，对应的远程分支写作 <code>team/dev</code>。原来用 <code>origin/main</code> 的地方，换成 <code>team/dev</code>。</p>
+    <div class="table-wrap"><table><thead><tr><th>要做什么</th><th>这次用的命令</th></tr></thead><tbody>
+    <tr><td>下载远程提交</td><td><code>git fetch team</code></td></tr>
+    <tr><td>看远程改了哪些文件</td><td><code>git -c core.quotePath=false diff --name-status HEAD...team/dev</code></td></tr>
+    <tr><td>确认后合进当前分支</td><td><code>git merge --no-edit team/dev</code></td></tr>
+    <tr><td>合并成功后推送</td><td><code>git push team dev</code></td></tr>
+    </tbody></table></div>
+    <p>如果另一个工程的远程名仍是 <code>origin</code>，只是分支叫 <code>dev</code>，那么 <code>fetch</code> 仍是 <code>git fetch origin</code>，查看差异和合并时用 <code>origin/dev</code>，推送时用 <code>git push origin dev</code>。</p>
+  </main>
+</body>
+</html>

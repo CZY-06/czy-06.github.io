@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#161923">
-  <meta name="description" content="HERO之家的文章正在准备中。">
+  <meta name="description" content="HERO之家的开发笔记与嵌入式实践文章。">
   <title>文章 · HERO之家</title>
   <link rel="preload" as="image" href="../WallPaper/web/3537016317.webp">
   <link rel="stylesheet" href="../site.css">
   <link rel="stylesheet" href="../appearance.css">
   <script src="../wallpapers.js?v=3" defer></script>
 </head>
-<body class="coming-soon-page" data-appearance="articles">
+<body data-appearance="articles">
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="../">HERO之家</a>
@@ -26,13 +26,27 @@
     </div>
   </header>
 
-  <main class="wrap coming-soon-main">
-    <section class="coming-soon-card glass" aria-labelledby="coming-soon-title">
-      <span class="coming-soon-icon" aria-hidden="true">⚙</span>
-      <p class="coming-soon-label">文章 · 正在施工</p>
-      <h1 id="coming-soon-title">小登正在努力开发中。。。。。。</h1>
-      <p>文章和开发笔记还在整理，过段时间再来看看吧。</p>
-      <a class="coming-soon-back" href="../">← 返回首页</a>
+  <main class="wrap article-index">
+    <header class="article-index-head glass">
+      <p class="article-index-kicker">开发笔记</p>
+      <h1>文章</h1>
+      <p>记录 Git 工作流、嵌入式开发和 RoboMaster 双板调试中的实际问题。</p>
+    </header>
+
+    <section class="article-list" aria-label="文章列表">
+      <a class="article-preview glass" href="single-dap-dual-stm32/">
+        <span class="article-preview-tag">RoboMaster · 嵌入式</span>
+        <h2>单 DAP 烧录实践：一只下载器更新两块 STM32</h2>
+        <p>介绍双 C 板如何通过一只 CMSIS-DAP、下板 UART1 和 CAN1 完成配套固件更新。</p>
+        <span class="article-preview-meta">2026年12月20日 <span aria-hidden="true">↗</span></span>
+      </a>
+
+      <a class="article-preview glass" href="git-fetch-first/">
+        <span class="article-preview-tag">Git · 开发工具</span>
+        <h2>Git 推送提示 fetch first 后怎么做</h2>
+        <p>用 fetch、diff、merge 和 push 四步合并远程提交，同时保留本地已有改动。</p>
+        <span class="article-preview-meta">2026年12月20日 <span aria-hidden="true">↗</span></span>
+      </a>
     </section>
   </main>
 </body>

@@ -7,10 +7,10 @@
   <meta name="description" content="CZY 的个人网站与开发工具。">
   <title>HERO之家</title>
   <link rel="preload" as="image" href="WallPaper/web/3812039068.webp">
-  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="site.css?v=2">
   <link rel="stylesheet" href="appearance.css">
   <script src="wallpapers.js?v=2" defer></script>
-  <script src="home.js" defer></script>
+  <script src="home.js?v=2" defer></script>
 </head>
 <body data-appearance="home">
   <a class="skip-link" href="#main">跳到首页内容</a>
@@ -40,6 +40,11 @@
         <ul></ul>
       </div>
     </form>
+
+    <aside class="announcement glass" aria-labelledby="announcement-title">
+      <span class="announcement-label" id="announcement-title">公告</span>
+      <p id="commit-message" aria-live="polite">新增《Git 推送提示 fetch first 后怎么做》,新增《单 DAP 烧录实践：一只下载器更新两块 STM32》文章</p>
+    </aside>
 
     <div class="intro-grid">
       <section class="profile-card glass" aria-labelledby="profile-name">

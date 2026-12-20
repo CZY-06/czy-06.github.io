@@ -14,6 +14,23 @@ const entries = [...document.querySelectorAll("[data-search]")].map(card => {
   };
 });
 
+async function loadCommitAnnouncement() {
+  const message = document.querySelector("#commit-message");
+  if (!message) return;
+  try {
+    const response = await fetch("https://api.github.com/repos/CZY-06/czy-06.github.io/commits?per_page=1", {
+      cache: "no-store",
+      headers: { Accept: "application/vnd.github+json" }
+    });
+    if (!response.ok) throw new Error("Commit unavailable");
+    const commits = await response.json();
+    const latest = commits[0]?.commit?.message?.trim();
+    if (latest) message.textContent = latest;
+  } catch {
+    // 保留 HTML 中的最近提交说明，避免接口限流时公告变空。
+  }
+}
+
 function renderSearch() {
   const words = query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   results.hidden = words.length === 0;
@@ -52,3 +69,4 @@ document.addEventListener("click", event => {
   if (!search.contains(event.target)) results.hidden = true;
 });
 query.addEventListener("focus", renderSearch);
+loadCommitAnnouncement();

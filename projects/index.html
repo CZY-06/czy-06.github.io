@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#161923">
-  <meta name="description" content="HERO之家的项目正在准备中。">
-  <title>项目 · HERO之家</title>
-  <link rel="preload" as="image" href="../WallPaper/web/3537016317.webp">
-  <link rel="stylesheet" href="../site.css">
+  <meta name="description" content="RM2027 Foot Soldier 双 C 板步兵机器人工程记录。">
+  <title>RM2027 Foot Soldier · HERO之家</title>
+  <link rel="preload" as="image" href="../assets/profile-robot.jpg">
+  <link rel="stylesheet" href="../site.css?v=3">
   <link rel="stylesheet" href="../appearance.css?v=4">
   <script src="../wallpapers.js?v=4" defer></script>
 </head>
-<body class="coming-soon-page" data-appearance="projects">
+<body data-appearance="projects">
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="../">HERO之家</a>
@@ -26,13 +26,111 @@
     </div>
   </header>
 
-  <main class="wrap coming-soon-main">
-    <section class="coming-soon-card glass" aria-labelledby="coming-soon-title">
-      <span class="coming-soon-icon" aria-hidden="true">⚙</span>
-      <p class="coming-soon-label">项目 · 正在施工</p>
-      <h1 id="coming-soon-title">小登正在努力开发中。。。。。。</h1>
-      <p>项目与项目记录还在整理，过段时间再来看看吧。</p>
-      <a class="coming-soon-back" href="../">← 返回首页</a>
+  <main class="wrap project-page">
+    <section class="project-hero glass">
+      <img src="../assets/profile-robot.jpg" alt="RM2027 步兵机器人" width="1920" height="1440">
+      <div class="project-hero-shade"></div>
+      <div class="project-hero-copy">
+        <span class="project-status">开发与实车验证中</span>
+        <p class="project-eyebrow">RoboMaster 2027</p>
+        <h1>RM2027 Foot Soldier</h1>
+        <p>以两块 RoboMaster C 型开发板为核心的步兵机器人控制工程，覆盖底盘、云台、吐球机构、遥控仲裁和双板联动。</p>
+        <div class="project-actions">
+          <a class="project-primary" href="https://github.com/CZY-06/RM2027_Foot_Soldier">查看 GitHub <span aria-hidden="true">↗</span></a>
+          <a href="../hero-home/">打开串口助手</a>
+          <a href="../articles/single-dap-dual-stm32/">单 DAP 烧录文章</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-facts" aria-label="项目技术概要">
+      <article class="glass"><strong>2</strong><span>RoboMaster C 型开发板</span></article>
+      <article class="glass"><strong>STM32F407</strong><span>168 MHz · FreeRTOS</span></article>
+      <article class="glass"><strong>CAN1</strong><span>双板通信与固件更新</span></article>
+      <article class="glass"><strong>CAN2</strong><span>本板电机与执行器</span></article>
+    </section>
+
+    <section class="project-section glass">
+      <div class="project-section-head">
+        <span>Architecture</span>
+        <h2>双 C 板架构</h2>
+        <p>下板负责操纵输入和底盘，上板负责折叠、俯仰和摩擦轮。两板通过 CAN1 交换控制意图、心跳与状态。</p>
+      </div>
+      <div class="board-grid">
+        <article class="board-card">
+          <span class="board-role">LOWER BOARD</span>
+          <h3>下 C 板</h3>
+          <ul>
+            <li>遥控与键鼠接管、模式仲裁</li>
+            <li>四轮 M3508 全向底盘与航向闭环</li>
+            <li>M2006 运输拨盘与 Yaw 轴接口</li>
+            <li>UART1 调试日志与上板意图转发</li>
+          </ul>
+        </article>
+        <article class="board-card">
+          <span class="board-role">UPPER BOARD</span>
+          <h3>上 C 板</h3>
+          <ul>
+            <li>DM-J4310 折叠轴与俯仰轴</li>
+            <li>两台 M3508 摩擦轮反馈与控制入口</li>
+            <li>CAN1 心跳、状态回传与超时归零</li>
+            <li>单 DAP 流程中的 CAN1 应用更新</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="project-section glass">
+      <div class="project-section-head">
+        <span>Modules</span>
+        <h2>核心模块</h2>
+      </div>
+      <div class="module-grid">
+        <article><span>01</span><h3>Classic 底盘</h3><p>全向轮运动学、四轮速度 PI、BMI088 航向采样与手动转向/小陀螺分支。</p></article>
+        <article><span>02</span><h3>Gimbal 云台</h3><p>下板 Yaw 和上板折叠/俯仰轴，包含 MIT 参数回读、角度环和双板位置回传。</p></article>
+        <article><span>03</span><h3>Shoot 吐球</h3><p>下板 M2006 拨盘与上板双摩擦轮，已建立反馈观察、就绪状态和单球事件入口。</p></article>
+        <article><span>04</span><h3>Remote Control</h3><p>统一遥控和键鼠输入，处理接管、拨杆切换、掉线、急停与双板联动权限。</p></article>
+      </div>
+    </section>
+
+    <section class="project-progress">
+      <article class="project-section glass">
+        <div class="project-section-head compact"><span>Verified</span><h2>已完成验证</h2></div>
+        <ul class="progress-list verified">
+          <li>CubeIDE Debug / Release 干净构建，PlatformIO 多环境构建通过</li>
+          <li>底盘航向、IMU、Gimbal、Shoot、Remote_Control 主机回归通过</li>
+          <li>BMI088 采样、静止漂移和双向转动符号完成实板记录</li>
+          <li>四轮前后、横移反馈及回中，急停、解除和遥控重连通过</li>
+          <li>Gimbal 双轴静止反馈、PMAX 回读与 CAN1 回传通过</li>
+          <li>单 DAP 同版本唤起、双板 CRC32 核对与应用跳转通过</li>
+        </ul>
+      </article>
+      <article class="project-section glass">
+        <div class="project-section-head compact"><span>Next</span><h2>待验证与开发</h2></div>
+        <ul class="progress-list pending">
+          <li>四轮实际轮向、落地负载和运动中失联停车</li>
+          <li>单 DAP 跨版本自动写入与双 DAP 分区烧录实板流程</li>
+          <li>折叠、俯仰带载动作与双板正式联动</li>
+          <li>Yaw 同步带修复后的方向、限位、使能与保持</li>
+          <li>摩擦轮方向与速度环，拨盘单球行程和停止条件</li>
+          <li>上板 IMU 自稳、按云台朝向的底盘跟随与功率控制</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="project-section glass project-tools">
+      <div class="project-section-head">
+        <span>Workflow</span>
+        <h2>构建、烧录与调试</h2>
+        <p>日常使用单 DAP 入口：DAP 留在下板，上板经 CAN1 更新，下板经 SWD 更新。</p>
+      </div>
+      <div class="command-grid">
+        <article><span>默认双板更新</span><code>./flash</code></article>
+        <article><span>仅编译与打包</span><code>./flash check</code></article>
+        <article><span>Gimbal 位置回传</span><code>./flash --profile gimbal</code></article>
+        <article><span>航向与云台联调</span><code>./flash --profile integrated</code></article>
+      </div>
+      <p class="project-safety">执行机构测试前应断开动力并支撑云台；烧录前先断开串口助手。</p>
     </section>
   </main>
 </body>

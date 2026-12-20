@@ -189,6 +189,57 @@ img { display: block; max-width: 100%; }
 .article-preview-meta { display: flex; justify-content: space-between; margin-top: auto; padding-top: 25px; color: #dce0ec; font-size: .78rem; }
 .article-preview-meta span { color: var(--accent); }
 
+.project-page { padding-block: 32px 86px; }
+.project-hero { position: relative; isolation: isolate; min-height: 520px; overflow: hidden; }
+.project-hero > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 56%; }
+.project-hero-shade { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgb(10 14 27 / .94), rgb(13 18 34 / .68) 56%, rgb(13 18 34 / .24)), linear-gradient(0deg, rgb(10 14 27 / .65), transparent 55%); }
+.project-hero-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; min-height: 520px; max-width: 720px; padding: clamp(30px, 6vw, 68px); }
+.project-status { padding: 4px 11px; border: 1px solid rgb(200 187 255 / .38); border-radius: 20px; background: rgb(75 62 127 / .36); color: var(--accent); font-size: .76rem; font-weight: 700; }
+.project-eyebrow { margin: 19px 0 4px; color: #d8d2f5; font-size: .83rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.project-hero h1 { max-width: 650px; margin: 0; font-size: clamp(2.5rem, 7vw, 5.2rem); line-height: 1; letter-spacing: -.065em; }
+.project-hero-copy > p:last-of-type { max-width: 650px; margin: 18px 0 0; color: #e0e3ef; font-size: clamp(.9rem, 1.5vw, 1.05rem); }
+.project-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 25px; }
+.project-actions a { display: inline-flex; align-items: center; min-height: 42px; padding: 8px 14px; border: 1px solid rgb(237 235 255 / .25); border-radius: 9px; background: rgb(28 34 55 / .55); font-size: .83rem; font-weight: 650; }
+.project-actions a:hover { border-color: var(--accent); color: var(--accent); }
+.project-actions .project-primary { border-color: var(--accent); background: var(--accent); color: #201b37; }
+.project-actions .project-primary:hover { color: #201b37; filter: brightness(1.06); }
+
+.project-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.project-facts article { display: grid; align-content: center; min-height: 112px; padding: 20px; }
+.project-facts strong { color: var(--accent); font-size: clamp(1.25rem, 2.4vw, 1.8rem); line-height: 1.2; }
+.project-facts span { margin-top: 6px; color: var(--muted); font-size: .78rem; }
+
+.project-section { margin-top: 16px; padding: clamp(25px, 4vw, 42px); }
+.project-section-head { max-width: 760px; }
+.project-section-head > span { color: var(--accent); font-size: .74rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.project-section-head h2 { margin: 5px 0 0; font-size: clamp(1.55rem, 3.2vw, 2.35rem); }
+.project-section-head p { margin: 11px 0 0; color: var(--muted); }
+.project-section-head.compact h2 { font-size: clamp(1.4rem, 2.5vw, 1.85rem); }
+
+.board-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-top: 27px; }
+.board-card { padding: 24px; border: 1px solid rgb(235 232 255 / .15); border-radius: 14px; background: rgb(26 31 49 / .43); }
+.board-role { color: var(--accent); font: 700 .7rem/1.4 "Cascadia Code", monospace; letter-spacing: .1em; }
+.board-card h3 { margin: 7px 0 13px; font-size: 1.3rem; }
+.board-card ul, .progress-list { margin: 0; padding-left: 1.2em; color: #dce1ef; }
+.board-card li + li, .progress-list li + li { margin-top: 8px; }
+
+.module-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-top: 24px; }
+.module-grid article { min-width: 0; padding: 20px; border: 1px solid rgb(235 232 255 / .14); border-radius: 13px; background: rgb(26 31 49 / .38); }
+.module-grid article > span { color: var(--accent); font: 700 .75rem/1 monospace; }
+.module-grid h3 { margin: 13px 0 8px; font-size: 1.05rem; }
+.module-grid p { margin: 0; color: var(--muted); font-size: .82rem; }
+
+.project-progress { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.progress-list { margin-top: 20px; font-size: .88rem; }
+.progress-list li::marker { color: var(--accent); }
+.progress-list.pending li::marker { color: #f1c86f; }
+
+.command-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 24px; }
+.command-grid article { display: grid; gap: 7px; padding: 15px; border: 1px solid rgb(235 232 255 / .14); border-radius: 10px; background: rgb(12 16 27 / .60); }
+.command-grid span { color: var(--muted); font-size: .76rem; }
+.command-grid code { color: #b9f0d7; font: .82rem/1.5 "Cascadia Code", "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; }
+.project-safety { margin: 18px 0 0; padding: 11px 13px; border-left: 3px solid #f1c86f; background: rgb(241 200 111 / .08); color: #e7ddc8; font-size: .8rem; }
+
 .coming-soon-main { display: grid; place-items: center; min-height: calc(100vh - 65px); padding-block: 48px 96px; }
 .coming-soon-card { width: min(760px, 100%); padding: clamp(34px, 7vw, 74px); text-align: center; }
 .coming-soon-icon { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto 20px; border: 1px solid rgb(226 218 255 / .35); border-radius: 22px; background: rgb(113 96 174 / .32); color: var(--accent); font-size: 2.1rem; box-shadow: inset 0 1px rgb(255 255 255 / .08); }
@@ -207,6 +258,8 @@ img { display: block; max-width: 100%; }
   .profile-links .profile-github { margin-left: 0; }
   .feature-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-areas: "note note note wallpaper wallpaper wallpaper" "project project project project serial serial"; }
   .note-cover { min-height: 250px; }
+  .project-facts, .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-progress { grid-template-columns: 1fr; gap: 0; }
 }
 
 @media (max-width: 570px) {
@@ -239,6 +292,16 @@ img { display: block; max-width: 100%; }
   .article-preview { min-height: 230px; padding: 21px; }
   .article { margin-block: 20px 70px; padding: 22px 18px; }
   .article pre { padding: 13px; }
+  .project-page { padding-block: 14px 70px; }
+  .project-hero, .project-hero-copy { min-height: 470px; }
+  .project-hero-copy { padding: 24px 20px; }
+  .project-actions { display: grid; width: 100%; }
+  .project-actions a { justify-content: center; }
+  .project-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
+  .project-facts article { min-height: 94px; padding: 15px; }
+  .project-section { margin-top: 10px; padding: 22px 18px; }
+  .board-grid, .module-grid, .command-grid { grid-template-columns: 1fr; }
+  .board-card { padding: 19px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

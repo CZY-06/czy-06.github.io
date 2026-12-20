@@ -12,6 +12,14 @@
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
+## 首页公告
+
+首页公告读取 `announcement.json`。本仓库使用 `.githooks/commit-msg` 在执行 `git commit -m "提交说明"` 时自动把完整提交说明写入该文件并纳入同一次提交。新克隆的工作区需执行一次：
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## 外观设置
 
 首页、文章页和串口助手的右下角都有「设置」。壁纸、动态开关和模糊强度随页面保存到当前浏览器。「恢复本页默认」只重置当前页面。首页默认使用 `3812039068`（Gateway to the Unknown），文章页默认是富士山与河口湖，串口助手默认是 Spider-Man。系统开启减少动态效果时，背景默认静止。

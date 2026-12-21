@@ -62,11 +62,21 @@ body[data-appearance]::after {
   height: calc(100% + 4 * var(--wallpaper-blur));
   object-fit: cover;
   opacity: 0;
+  filter: brightness(.84) saturate(.92);
   transition: opacity .42s ease;
 }
 
-.wallpaper-video.is-playing { opacity: 1; }
-body[data-wallpaper-blur="on"] :is(.wallpaper-image, .wallpaper-video) { filter: blur(var(--wallpaper-blur)); }
+.wallpaper-video.is-playing { opacity: .76; }
+body[data-wallpaper-blur="on"] .wallpaper-image { filter: blur(var(--wallpaper-blur)); }
+body[data-wallpaper-blur="on"] .wallpaper-video { filter: blur(var(--wallpaper-blur)) brightness(.84) saturate(.92); }
+
+/* Fixed video below many backdrop-filter panels flickers on some Chrome/Linux GPUs. */
+body[data-motion="video"] :is(.glass, .site-header) { backdrop-filter: none; }
+body[data-motion="video"] .glass { background-color: rgb(28 35 60 / .82); }
+body[data-motion="video"] .site-header { background: rgb(24 29 47 / .90); }
+body[data-motion="video"] .search-field { background: rgb(43 50 72 / .86); }
+body[data-motion="video"][data-appearance="serial"] :is(.shell > header, .setup, .panel) { background: rgb(13 22 27 / .82); }
+body[data-motion="video"][data-appearance="serial"] .mode-switch { background: rgb(23 34 38 / .86); }
 
 .wallpaper-mist { z-index: -2; display: none; }
 body[data-motion="mist"] .wallpaper-mist {

@@ -1,6 +1,6 @@
 # HERO之家
 
-[文章](articles/) 目前收录 Git 工作流和单 DAP 双 C 板烧录实践。[项目](projects/) 展示 RM2027 Foot Soldier 双 C 板步兵机器人的架构、模块和当前验证进度。关于栏目仍使用 `about/` 施工页。[串口助手](hero-home/) 支持通用串口与 RoboMaster 调试两种模式，使用 Chrome 或 Edge 的 Web Serial API，可通过 HTTPS 或 localhost 访问。
+HERO之家围绕 RM2027 Foot Soldier 双 C 板步兵机器人，记录嵌入式开发、烧录流程、实板数据和实车调试。[文章](articles/) 收录 Git 工作流与单 DAP 双板烧录实践；[项目](projects/) 展示底盘、云台、Shoot、Remote Control 与双板联动的架构和验证进度。[串口助手](hero-home/) 提供通用串口收发、RoboMaster 日志分类、配套固件命令和 PID 实时波形。关于栏目目前仍为施工页。
 
 首页卡片布局参考 [XinghuisamaBlogs](https://github.com/heiehiehi/XinghuisamaBlogs)。搜索框只会列出已发布内容，壁纸画廊可打开外观设置。
 

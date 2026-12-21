@@ -15,6 +15,13 @@
   const blurKey = `czy-blog-wallpaper-blur:${page}`;
   document.documentElement.style.backgroundColor = "#161923";
   document.documentElement.style.colorScheme = "dark";
+  let navigationEntry = false;
+  try {
+    navigationEntry = sessionStorage.getItem("hero-page-transition") === "1";
+    sessionStorage.removeItem("hero-page-transition");
+  } catch {
+    // sessionStorage 不可用时直接显示新页面。
+  }
   try {
     const saved = localStorage.getItem(wallpaperKey);
     const id = /^\d+$/.test(saved || "") ? saved : defaults[page];
@@ -32,5 +39,26 @@
     }
   } catch {
     // 本地存储不可用时由各页默认背景接管。
+  }
+  if (navigationEntry) {
+    document.documentElement.dataset.navigationEntry = "true";
+    const style = document.createElement("style");
+    style.textContent = `
+      html[data-navigation-entry="true"]::before {
+        content: "";
+        position: fixed;
+        z-index: 2147483647;
+        inset: 0;
+        background: #161923;
+        opacity: 1;
+        pointer-events: auto;
+        transition: opacity .18s ease;
+      }
+      html[data-navigation-entry="true"][data-navigation-ready="true"]::before {
+        opacity: 0;
+        pointer-events: none;
+      }
+    `;
+    document.head.append(style);
   }
 })();

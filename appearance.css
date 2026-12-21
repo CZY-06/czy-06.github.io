@@ -192,6 +192,22 @@ body[data-settings-open="true"] .wallpaper-video {
   visibility: hidden;
   opacity: 0 !important;
 }
+
+.navigation-cover {
+  position: fixed;
+  z-index: 2147483000;
+  inset: 0;
+  visibility: hidden;
+  background: #161923;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
+}
+body[data-navigating="true"] .navigation-cover {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
 .appearance-dialog .picker-header,
 .appearance-dialog .picker-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0; }
 .appearance-dialog h2 { margin: 0; font-size: 1.35rem; line-height: 1.35; }

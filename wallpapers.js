@@ -69,7 +69,8 @@
         <span id="wallpaper-status" role="status"></span>
         <button class="reset-button" id="reset-wallpaper" type="button">恢复本页默认</button>
       </footer>
-    </dialog>`);
+    </dialog>
+    <div class="navigation-cover" aria-hidden="true"></div>`);
 
   const picker = document.querySelector("#wallpaper-picker");
   const grid = document.querySelector("#wallpaper-grid");
@@ -115,12 +116,26 @@
     return new URL(`${id}${thumbnail ? "-thumb" : ""}.webp`, assetRoot).href;
   }
 
+  function markWallpaperReady() {
+    body.dataset.wallpaperReady = "true";
+    const root = document.documentElement;
+    if (root.dataset.navigationEntry === "true") {
+      requestAnimationFrame(() => {
+        root.dataset.navigationReady = "true";
+        setTimeout(() => {
+          delete root.dataset.navigationEntry;
+          delete root.dataset.navigationReady;
+        }, 260);
+      });
+    }
+  }
+
   function prepareInitialWallpaper(id) {
     const image = new Image();
     image.decoding = "async";
     image.addEventListener("load", async () => {
       try { await image.decode(); } catch { /* load 已确认可用 */ }
-      if (selected.id === id) body.dataset.wallpaperReady = "true";
+      if (selected.id === id) markWallpaperReady();
     });
     image.addEventListener("error", () => {
       if (selected.id !== id) return;
@@ -131,7 +146,7 @@
         savePreference(wallpaperKey, defaults.id);
         prepareInitialWallpaper(defaults.id);
       } else {
-        body.dataset.wallpaperReady = "true";
+        markWallpaperReady();
       }
     });
     image.src = wallpaperPath(id);
@@ -207,7 +222,7 @@
       nextLayer.classList.add("is-active");
       previousLayer.classList.remove("is-active");
       activeImageLayer = nextLayerIndex;
-      body.dataset.wallpaperReady = "true";
+      markWallpaperReady();
       clearTimeout(transitionTimer);
       transitionTimer = setTimeout(() => {
         if (!previousLayer.classList.contains("is-active")) previousLayer.style.backgroundImage = "none";
@@ -310,6 +325,23 @@
       delete body.dataset.settingsOpen;
       if (currentVideo) playVideo();
     }));
+  });
+
+  document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest("a[href]");
+    if (!link || link.target || link.hasAttribute("download")) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;
+    if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+    event.preventDefault();
+    try { sessionStorage.setItem("hero-page-transition", "1"); } catch { /* 继续跳转 */ }
+    body.dataset.navigating = "true";
+    setTimeout(() => location.assign(url.href), 150);
+  }, { capture: true });
+  window.addEventListener("pageshow", () => {
+    delete body.dataset.navigating;
   });
 
   blur.addEventListener("input", () => applyBlur(blur.value, true));

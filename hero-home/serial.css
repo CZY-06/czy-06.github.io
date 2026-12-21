@@ -103,6 +103,21 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; }
 .config-list dd { text-align: right; font-family: var(--mono); }
 .config-list div:last-child :is(dt, dd) { border-bottom: 0; }
 
+.waveform-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.waveform-toolbar label { color: var(--muted); font-size: 11px; }
+.waveform-toolbar select { min-height: 34px; padding-inline: 9px; font-size: 11px; }
+.waveform-toolbar button { min-height: 34px; font-size: 11px; }
+.waveform-channels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.waveform-channels label { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 6px; color: var(--muted); font-size: 10px; }
+.waveform-channels select { width: 100%; min-width: 0; min-height: 32px; padding-inline: 7px; font: 10px var(--mono); }
+.wave-dot { width: 8px; height: 8px; border-radius: 50%; }
+.wave-a { background: #92e4c1; }
+.wave-b { background: #f5c66d; }
+.wave-c { background: #aeb8ff; }
+.waveform-canvas-wrap { position: relative; min-height: 270px; background: rgb(9 16 19 / .45); }
+.waveform-canvas-wrap canvas { display: block; width: 100%; height: 270px; }
+.waveform-legend { min-height: 36px; padding: 9px 13px; color: var(--muted); font: 10px/1.6 var(--mono); overflow-wrap: anywhere; }
+
 .footnote { margin-top: 14px; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .toast { position: fixed; right: 20px; bottom: 76px; z-index: 8; padding: 10px 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); box-shadow: 0 8px 28px #0008; font-size: 12px; opacity: 0; transform: translateY(8px); transition: .18s; pointer-events: none; }
 .toast.show { opacity: 1; transform: none; }
@@ -133,6 +148,9 @@ h2 { margin: 0; font-size: 13px; font-weight: 650; }
   .toolbar { align-items: flex-start; flex-direction: column; }
   .search { width: 100%; }
   .row { grid-template-columns: 56px 64px minmax(0, 1fr); gap: 5px; padding-inline: 7px; font-size: 10px; }
+  .waveform-channels { grid-template-columns: 1fr; }
+  .waveform-toolbar > :is(select, button) { flex: 1; }
+  .waveform-canvas-wrap, .waveform-canvas-wrap canvas { min-height: 220px; height: 220px; }
 }
 
 @media (max-width: 430px) {

@@ -285,10 +285,12 @@
     if (!currentVideo || video.currentSrc !== currentVideo) return;
     video.classList.add("is-playing");
     body.dataset.motion = "video";
+    status.textContent = `当前壁纸：${selected.title}`;
   });
   video.addEventListener("waiting", () => {
-    video.classList.remove("is-playing");
-    if (currentVideo) body.dataset.motion = "off";
+    if (currentVideo && video.classList.contains("is-playing")) {
+      status.textContent = `${selected.title} · 视频正在缓冲`;
+    }
   });
   video.addEventListener("error", () => {
     if (currentVideo && video.error) {

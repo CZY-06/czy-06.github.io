@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#11191b">
   <meta name="description" content="支持通用串口收发与 RoboMaster 调试的浏览器串口助手。">
   <title>串口助手 · HERO之家</title>
-  <link rel="stylesheet" href="serial.css?v=2">
+  <link rel="stylesheet" href="serial.css?v=3">
   <link rel="stylesheet" href="../appearance.css?v=4">
-  <script src="../wallpapers.js?v=4" defer></script>
-  <script src="serial.js?v=2" defer></script>
+  <script src="../wallpapers.js?v=5" defer></script>
+  <script src="serial.js?v=4" defer></script>
 </head>
 <body data-appearance="serial">
   <div class="shell">
@@ -99,6 +99,25 @@
             </div>
           </section>
 
+          <section class="panel waveform-panel">
+            <div class="panel-head"><h2>PID / 实时波形</h2><span id="waveformStatus" class="meta">等待数值遥测</span></div>
+            <div class="waveform-toolbar">
+              <label for="waveformPreset">预设</label>
+              <select id="waveformPreset"><option value="auto">自动</option><option value="heading">航向速度 PID</option><option value="tune">TUNE 航向调参</option><option value="neck">颈部角度环</option><option value="vofa">JustFloat 颈部波形</option><option value="yaw">Yaw 相对角</option><option value="imu">IMU 航向</option><option value="gains">颈部 P / I / D</option></select>
+              <label for="waveformWindow">时间窗</label>
+              <select id="waveformWindow"><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">60 s</option><option value="120">120 s</option></select>
+              <button id="waveformPause" class="quiet" type="button">暂停波形</button>
+              <button id="waveformClear" class="quiet" type="button">清空波形</button>
+            </div>
+            <div class="waveform-channels">
+              <label><span class="wave-dot wave-a"></span>通道 1<select id="waveformChannel1" aria-label="波形通道 1"></select></label>
+              <label><span class="wave-dot wave-b"></span>通道 2<select id="waveformChannel2" aria-label="波形通道 2"></select></label>
+              <label><span class="wave-dot wave-c"></span>通道 3<select id="waveformChannel3" aria-label="波形通道 3"></select></label>
+            </div>
+            <div class="waveform-canvas-wrap"><canvas id="rmWaveform" width="1000" height="270" aria-label="RoboMaster 数值字段实时波形"></canvas></div>
+            <div class="waveform-legend" id="waveformLegend">连接串口后，网页会自动识别数值字段。</div>
+          </section>
+
           <section class="panel">
             <div class="panel-head"><h2>RoboMaster 日志</h2><span id="rmByteCount" class="meta">0 B</span></div>
             <div class="toolbar">
@@ -119,7 +138,7 @@
               <div class="command-row"><input id="rmCommand" placeholder="输入命令后回车" autocomplete="off" disabled><button id="rmSend" class="primary" disabled>发送</button></div>
               <div class="hint">阶跃、调参等命令可能触发机构运动。发送前确认固件、支撑状态与可用空间。</div>
               <div class="divider"></div>
-              <div class="filters"><button class="filter quick" type="button" data-value="!">! 急停</button><button class="filter quick" type="button" data-value="x">x 解除</button><button class="filter quick" type="button" data-value="A">A 联动</button><button class="filter quick" type="button" data-value="C">C 底盘</button><button class="filter quick" type="button" data-value="G">G 云台</button><button class="filter quick" type="button" data-value="D">D 拨盘</button></div>
+              <div class="filters" id="quickCommands" aria-label="当前固件快捷命令"></div>
             </div>
           </section>
 

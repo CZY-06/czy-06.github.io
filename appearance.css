@@ -26,25 +26,34 @@ body[data-appearance="serial"] {
   --wallpaper-shade: linear-gradient(150deg, rgb(11 20 25 / .24), rgb(11 20 25 / .47));
 }
 
-body[data-appearance]::after {
-  content: "";
+.wallpaper-stage {
   position: fixed;
-  pointer-events: none;
-}
-
-body[data-appearance]::after {
-  z-index: -1;
+  z-index: 0;
   inset: 0;
-  background: var(--wallpaper-shade);
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  isolation: isolate;
 }
 
-.wallpaper-image, .wallpaper-video, .wallpaper-mist {
-  position: fixed;
+.site-content-layer {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+body[data-motion="video"] .site-content-layer {
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.wallpaper-image, .wallpaper-video, .wallpaper-mist, .wallpaper-shade {
+  position: absolute;
   pointer-events: none;
 }
 
 .wallpaper-image {
-  z-index: -3;
+  z-index: 0;
   inset: calc(-2 * var(--wallpaper-blur));
   background: #202824 center / cover no-repeat;
   opacity: 0;
@@ -56,7 +65,7 @@ body[data-appearance]::after {
 .wallpaper-image.is-transitioning { will-change: opacity; }
 
 .wallpaper-video {
-  z-index: -2;
+  z-index: 1;
   inset: calc(-2 * var(--wallpaper-blur));
   width: calc(100% + 4 * var(--wallpaper-blur));
   height: calc(100% + 4 * var(--wallpaper-blur));
@@ -77,8 +86,17 @@ body[data-motion="video"] .site-header { background: rgb(24 29 47 / .90); }
 body[data-motion="video"] .search-field { background: rgb(43 50 72 / .86); }
 body[data-motion="video"][data-appearance="serial"] :is(.shell > header, .setup, .panel) { background: rgb(13 22 27 / .82); }
 body[data-motion="video"][data-appearance="serial"] .mode-switch { background: rgb(23 34 38 / .86); }
+body[data-motion="video"] :is(.site-header, .appearance-toggle) {
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+body[data-motion="video"] .appearance-toggle {
+  background: rgb(24 29 47 / .94);
+  backdrop-filter: none;
+}
 
-.wallpaper-mist { z-index: -2; display: none; }
+.wallpaper-mist { z-index: 2; display: none; }
+.wallpaper-shade { z-index: 3; inset: 0; background: var(--wallpaper-shade); }
 body[data-motion="mist"] .wallpaper-mist {
   display: block;
   inset: 16% -12% -13%;

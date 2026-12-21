@@ -27,11 +27,19 @@
   let transitionTimer;
   const warmedWallpapers = new Set();
 
+  const contentLayer = document.createElement("div");
+  contentLayer.className = "site-content-layer";
+  while (body.firstChild) contentLayer.append(body.firstChild);
+  body.append(contentLayer);
+
   body.insertAdjacentHTML("beforeend", `
-    <div class="wallpaper-image is-active" aria-hidden="true"></div>
-    <div class="wallpaper-image" aria-hidden="true"></div>
-    <video class="wallpaper-video" aria-hidden="true" muted loop playsinline preload="auto"></video>
-    <div class="wallpaper-mist" aria-hidden="true"></div>
+    <div class="wallpaper-stage" aria-hidden="true">
+      <div class="wallpaper-image is-active"></div>
+      <div class="wallpaper-image"></div>
+      <video class="wallpaper-video" muted loop playsinline preload="auto"></video>
+      <div class="wallpaper-mist"></div>
+      <div class="wallpaper-shade"></div>
+    </div>
     <button class="appearance-toggle" id="open-wallpapers" type="button" aria-haspopup="dialog" aria-controls="wallpaper-picker">
       <span aria-hidden="true">⚙</span> 设置
     </button>

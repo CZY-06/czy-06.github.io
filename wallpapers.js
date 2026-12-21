@@ -31,11 +31,6 @@
   let transitionTimer;
   const warmedWallpapers = new Set();
 
-  const contentLayer = document.createElement("div");
-  contentLayer.className = "site-content-layer";
-  while (body.firstChild) contentLayer.append(body.firstChild);
-  body.append(contentLayer);
-
   body.insertAdjacentHTML("beforeend", `
     <div class="wallpaper-stage" aria-hidden="true">
       <div class="wallpaper-image is-active"></div>

@@ -20,7 +20,11 @@
     (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
   const title = document.querySelector("#wallpaper-title");
   const buttons = new Map();
-  let selected = defaults;
+  const storedWallpaperId = readPreference(wallpaperKey);
+  let initialWallpaperId = /^\d+$/.test(storedWallpaperId || "") ? storedWallpaperId : defaults.id;
+  let selected = initialWallpaperId === defaults.id ? defaults : {
+    id: initialWallpaperId, title: "已保存壁纸"
+  };
   let pendingImage;
   let catalog;
   let activeImageLayer = 0;
@@ -83,8 +87,9 @@
   const video = document.querySelector(".wallpaper-video");
   video.muted = true;
   let currentVideo;
+  let pickerOpening = false;
 
-  imageLayers[0].style.backgroundImage = `url("${wallpaperPath(defaults.id)}")`;
+  imageLayers[0].style.backgroundImage = `url("${wallpaperPath(initialWallpaperId)}")`;
 
   function readPreference(key) {
     try {
@@ -115,6 +120,28 @@
     return new URL(`${id}${thumbnail ? "-thumb" : ""}.webp`, assetRoot).href;
   }
 
+  function prepareInitialWallpaper(id) {
+    const image = new Image();
+    image.decoding = "async";
+    image.addEventListener("load", async () => {
+      try { await image.decode(); } catch { /* load 已确认可用 */ }
+      if (selected.id === id) body.dataset.wallpaperReady = "true";
+    });
+    image.addEventListener("error", () => {
+      if (selected.id !== id) return;
+      if (id !== defaults.id) {
+        initialWallpaperId = defaults.id;
+        selected = defaults;
+        imageLayers[0].style.backgroundImage = `url("${wallpaperPath(defaults.id)}")`;
+        savePreference(wallpaperKey, defaults.id);
+        prepareInitialWallpaper(defaults.id);
+      } else {
+        body.dataset.wallpaperReady = "true";
+      }
+    });
+    image.src = wallpaperPath(id);
+  }
+
   function warmWallpaper(wallpaper) {
     if (warmedWallpapers.has(wallpaper.id)) return;
     warmedWallpapers.add(wallpaper.id);
@@ -125,7 +152,7 @@
 
   function playVideo() {
     const source = currentVideo;
-    if (!source || document.hidden) return;
+    if (!source || document.hidden || picker.open) return;
     video.play().catch(() => {
       if (source === currentVideo) {
         video.classList.remove("is-playing");
@@ -185,6 +212,7 @@
       nextLayer.classList.add("is-active");
       previousLayer.classList.remove("is-active");
       activeImageLayer = nextLayerIndex;
+      body.dataset.wallpaperReady = "true";
       clearTimeout(transitionTimer);
       transitionTimer = setTimeout(() => {
         if (!previousLayer.classList.contains("is-active")) previousLayer.style.backgroundImage = "none";
@@ -255,7 +283,16 @@
   }
 
   async function openPicker() {
-    picker.showModal();
+    if (picker.open || pickerOpening) return;
+    pickerOpening = true;
+    body.dataset.settingsOpen = "true";
+    if (currentVideo) video.pause();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    try {
+      picker.showModal();
+    } finally {
+      pickerOpening = false;
+    }
     if (buttons.size > 0) return;
     status.textContent = "正在加载壁纸…";
     try {
@@ -273,6 +310,12 @@
     button.setAttribute("aria-controls", picker.id);
     button.addEventListener("click", openPicker);
   }
+  picker.addEventListener("close", () => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      delete body.dataset.settingsOpen;
+      if (currentVideo) playVideo();
+    }));
+  });
 
   blur.addEventListener("input", () => applyBlur(blur.value, true));
   filters.addEventListener("change", filterPicker);
@@ -330,14 +373,21 @@
     status.textContent = "已根据设备性能默认使用静态背景，可在设置中开启动态效果。";
   }
   applyBlur(readPreference(blurKey) ?? defaultBlur, false);
+  prepareInitialWallpaper(initialWallpaperId);
   updateMotion();
-  const savedId = readPreference(wallpaperKey);
-  if (savedId && savedId !== defaults.id) {
+  if (initialWallpaperId !== defaults.id) {
     loadCatalog().then(wallpapers => {
-      const saved = wallpapers.find(wallpaper => wallpaper.id === savedId);
-      if (pendingImage) return;
-      if (saved) applyWallpaper(saved, false);
-      else savePreference(wallpaperKey, defaults.id);
+      const saved = wallpapers.find(wallpaper => wallpaper.id === initialWallpaperId);
+      if (selected.id !== initialWallpaperId) return;
+      if (saved) {
+        selected = saved;
+        if (title) title.textContent = saved.title;
+        status.textContent = `当前壁纸：${saved.title}`;
+        updateMotion();
+      } else {
+        applyWallpaper(defaults, false);
+        savePreference(wallpaperKey, defaults.id);
+      }
     }).catch(() => {});
   }
 })();

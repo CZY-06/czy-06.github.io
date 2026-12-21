@@ -1,13 +1,16 @@
 body[data-appearance] {
   --wallpaper: url("WallPaper/web/3812039068.webp");
-  --wallpaper-blur: 0px;
+  --wallpaper-blur: var(--initial-wallpaper-blur, 0px);
   --wallpaper-shade: linear-gradient(105deg, rgb(12 18 14 / .54), rgb(12 18 14 / .24) 58%, rgb(12 18 14 / .12)),
     linear-gradient(0deg, rgb(12 18 14 / .70), transparent 49%);
   position: relative;
   isolation: isolate;
   min-height: 100vh;
   display: flow-root;
+  background: #202824 var(--initial-wallpaper, var(--wallpaper)) center / cover fixed no-repeat;
 }
+
+body[data-wallpaper-ready="true"] { background-image: none; }
 
 body[data-appearance="notes"],
 body[data-appearance="articles"],
@@ -40,11 +43,6 @@ body[data-appearance="serial"] {
   position: relative;
   z-index: 1;
   min-height: 100vh;
-}
-body[data-motion="video"] .site-content-layer {
-  backface-visibility: hidden;
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
 }
 
 .wallpaper-image, .wallpaper-video, .wallpaper-mist, .wallpaper-shade {
@@ -86,10 +84,6 @@ body[data-motion="video"] .site-header { background: rgb(24 29 47 / .90); }
 body[data-motion="video"] .search-field { background: rgb(43 50 72 / .86); }
 body[data-motion="video"][data-appearance="serial"] :is(.shell > header, .setup, .panel) { background: rgb(13 22 27 / .82); }
 body[data-motion="video"][data-appearance="serial"] .mode-switch { background: rgb(23 34 38 / .86); }
-body[data-motion="video"] :is(.site-header, .appearance-toggle) {
-  backface-visibility: hidden;
-  transform: translateZ(0);
-}
 body[data-motion="video"] .appearance-toggle {
   background: rgb(24 29 47 / .94);
   backdrop-filter: none;
@@ -175,13 +169,27 @@ body[data-appearance="home"] .appearance-dialog button { background: #1f263a; }
   padding: 19px;
   border: 1px solid var(--appearance-border);
   border-radius: 18px;
-  background: rgb(22 30 25 / .92);
-  backdrop-filter: blur(22px) saturate(120%);
+  background: rgb(22 30 25 / .98);
+  backdrop-filter: none;
   box-shadow: 0 22px 100px #0008;
 }
 
 .appearance-dialog[open] { display: flex; flex-direction: column; gap: 12px; }
 .appearance-dialog::backdrop { background: rgb(12 18 14 / .32); }
+body[data-settings-open="true"] .appearance-dialog {
+  background: rgb(22 30 25 / .98);
+  backdrop-filter: none;
+}
+body[data-settings-open="true"][data-appearance="home"] .appearance-dialog {
+  background: rgb(25 31 49 / .98);
+}
+body[data-settings-open="true"] .appearance-dialog::backdrop {
+  background: rgb(8 12 18 / .72);
+}
+body[data-settings-open="true"] .wallpaper-video {
+  visibility: hidden;
+  opacity: 0 !important;
+}
 .appearance-dialog .picker-header,
 .appearance-dialog .picker-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0; }
 .appearance-dialog h2 { margin: 0; font-size: 1.35rem; line-height: 1.35; }

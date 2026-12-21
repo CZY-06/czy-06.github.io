@@ -112,13 +112,15 @@ finish_lower(dap)</code></pre>
     <h3>日常切换测试固件</h3>
     <p>下板 SWD 和 UART1 接同一只 DAP。UART1 用 3.3 V TTL，DAP 的 TX 接下板 PB7，RX 接下板 PA9，并共地，串口为 <code>115200 8N1</code>。两块控制板都要供电，CAN1 的 CANH 对 CANH、CANL 对 CANL，并按总线拓扑接好端接。烧录前关闭串口助手，再从工程根目录运行所需命令。</p>
     <div class="table-wrap"><table><thead><tr><th>要做什么</th><th>命令</th></tr></thead><tbody>
+    <tr><td>编译并打包 V1 整车基线</td><td><code>./flash check --profile gimbal-world</code></td></tr>
+    <tr><td>更新 V1 整车配对应用</td><td><code>./flash --profile gimbal-world</code></td></tr>
     <tr><td>只编译并打包默认方案</td><td><code>./flash check</code></td></tr>
     <tr><td>更新默认遥控与折叠联调方案</td><td><code>./flash</code></td></tr>
     <tr><td>只编译并打包云台位置回传</td><td><code>./flash check --profile gimbal</code></td></tr>
     <tr><td>更新云台双轴位置回传</td><td><code>./flash --profile gimbal</code></td></tr>
     <tr><td>更新云台折叠角度环测试</td><td><code>./flash --profile gimbal-angle</code></td></tr>
     <tr><td>更新底盘航向测试</td><td><code>./flash --profile heading</code></td></tr>
-    <tr><td>更新整车航向与云台联调</td><td><code>./flash --profile integrated</code></td></tr>
+    <tr><td>更新航向与折叠联调（Yaw 停用）</td><td><code>./flash --profile integrated</code></td></tr>
     </tbody></table></div>
     <p>如果电脑插着两只 DAP，使用下面的方式明确指定下板探针。序列号可在 <code>/dev/serial/by-id/</code> 核对，以实际 SWD 接线为准。</p>
     <pre><code class="language-bash">./flash --profile gimbal --serial &#x27;下板DAP的USB序列号&#x27;</code></pre>

@@ -7,7 +7,7 @@
 
 RoboMaster 模式的“测试固件”与 `RM2027_CBorad/Flashing_Methods/Single_DAP/profiles.py` 同步，当前包含默认方案及 16 个 profile，覆盖 Classic/IMU/航向、Gimbal 位置/角度环/颈部调参/Yaw/折叠协调/世界保持、Shoot、Remote_Control 和整车联调。单 DAP 将 SWD 和 UART1 接下板，以 `./flash` 经 CAN1 更新上板，再更新下板。双 DAP 将两条 SWD 分别接上下板，输入两只探针的 USB 序列号后生成 `./flash dual --profile …` 命令。
 
-在 `RM2027_CBorad` 工程根目录执行复制的命令。编译命令中的 `check` 只构建并打包。Gimbal 双轴位置回传选择 `gimbal`，下板串口查看 `FOLD` 和 `PITCH`。改动标定后的角度环测试选择 `gimbal-angle`，整车航向与云台联调选择 `integrated`。烧录前先断开网页串口。
+在 `RM2027_CBorad` 工程根目录执行复制的命令。编译命令中的 `check` 只构建并打包。Gimbal 双轴位置回传选择 `gimbal`，下板串口查看 `FOLD` 和 `PITCH`。改动标定后的角度环测试选择 `gimbal-angle`，正式整车 V1 选择 `gimbal-world`，航向与折叠联调可选停用 Yaw 的 `integrated`。专项源码已归档至 C 板工程的 `trash_can/Test/`，profile 名沿用原命令。烧录前先断开网页串口。
 
 页面只依赖浏览器，不需要后端或前端依赖安装。串口由浏览器直接打开，连接时请先关闭 VOFA+、PIO Monitor 等占用同一设备的程序。
 

@@ -100,7 +100,7 @@ img { display: block; max-width: 100%; }
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-auto-rows: minmax(172px, auto);
   grid-template-areas: "note note note note wallpaper wallpaper wallpaper wallpaper wallpaper wallpaper wallpaper wallpaper"
-                       "note note note note project project project project project project serial serial";
+                       "note note note note project project project project regression regression serial serial";
   gap: 20px;
 }
 
@@ -138,11 +138,13 @@ img { display: block; max-width: 100%; }
 .project-cover img { object-position: 50% 48%; }
 .project-cover:has(img)::after { background: linear-gradient(90deg, rgb(12 15 32 / .91), rgb(12 15 32 / .44) 72%, rgb(12 15 32 / .25)); }
 
-.serial-card { grid-area: serial; flex-direction: column; align-items: center; justify-content: center; padding: 15px; background: rgb(39 44 72 / .69); text-align: center; }
+.serial-card { grid-area: serial; }
+.regression-card { grid-area: regression; }
+.tool-card { flex-direction: column; align-items: center; justify-content: center; padding: 15px; background: rgb(39 44 72 / .69); text-align: center; }
 .serial-icon { display: grid; place-items: center; width: 53px; height: 53px; margin-bottom: 8px; border: 1px solid #c3b4ff78; border-radius: 15px; background: #8371b747; color: #efe7ff; font: 700 1.45rem/1 monospace; }
-.serial-card h2 { margin: 0; font-size: 1rem; }
-.serial-card p { font-size: .74rem; }
-.serial-card .feature-arrow { top: 10px; right: 10px; width: 25px; height: 25px; font-size: .85rem; }
+.tool-card h2 { margin: 0; font-size: 1rem; }
+.tool-card p { font-size: .74rem; }
+.tool-card .feature-arrow { top: 10px; right: 10px; width: 25px; height: 25px; font-size: .85rem; }
 
 .site-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 62px; margin-bottom: 52px; border-top: 1px solid rgb(235 232 255 / .21); color: #d7d9e9; font-size: .81rem; }
 .site-footer a:hover { color: var(--accent); }
@@ -256,7 +258,7 @@ img { display: block; max-width: 100%; }
   .profile-intro { gap: 15px; }
   .profile-avatar { width: 64px; height: 64px; font-size: 2rem; }
   .profile-links .profile-github { margin-left: 0; }
-  .feature-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-areas: "note note note wallpaper wallpaper wallpaper" "project project project project serial serial"; }
+  .feature-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-areas: "note note note wallpaper wallpaper wallpaper" "project project project project project project" "regression regression regression serial serial serial"; }
   .note-cover { min-height: 250px; }
   .project-facts, .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .project-progress { grid-template-columns: 1fr; gap: 0; }
@@ -266,7 +268,7 @@ img { display: block; max-width: 100%; }
   .wrap { width: calc(100% - 28px); }
   .header-inner { display: block; min-height: auto; padding-block: 8px; }
   .brand { display: block; width: fit-content; margin: 0 auto 2px; font-size: 1rem; }
-  .site-header nav { gap: clamp(13px, 4.4vw, 24px); }
+  .site-header nav { gap: 4px clamp(10px, 3vw, 18px); flex-wrap: wrap; }
   .site-header nav a { font-size: .81rem; }
   .homepage { padding-block: 20px 23px; }
   .site-search { margin-bottom: 17px; }
@@ -278,11 +280,11 @@ img { display: block; max-width: 100%; }
   .profile-card { min-height: 168px; gap: 17px; padding: 18px; }
   .profile-intro p { font-size: .83rem; }
   .quick-card { padding: 13px 18px; }
-  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; grid-template-areas: "note note" "wallpaper wallpaper" "project project" "serial serial"; gap: 13px; }
+  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; grid-template-areas: "note note" "wallpaper wallpaper" "project project" "regression regression" "serial serial"; gap: 13px; }
   .feature-card { min-height: 183px; border-radius: 16px; }
   .note-cover { min-height: 250px; }
   .feature-copy { padding: 18px 37px 18px 17px; }
-  .serial-card { min-height: 129px; }
+  .tool-card { min-height: 129px; }
   .site-footer { flex-wrap: wrap; padding-block: 12px; font-size: .73rem; }
   .coming-soon-main { min-height: calc(100vh - 93px); padding-block: 24px 76px; }
   .coming-soon-card { padding: 34px 20px; }

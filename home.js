@@ -4,8 +4,8 @@ const results = search.querySelector(".search-results");
 const status = results.querySelector("[role='status']");
 const list = results.querySelector("ul");
 const entries = [...document.querySelectorAll("[data-search]")].map(card => {
-  const title = card.querySelector("h2").textContent;
-  const description = card.querySelector(".search-description").textContent;
+  const title = card.querySelector("h2, strong").textContent;
+  const description = card.querySelector(".search-description, small").textContent;
   return {
     url: card.href,
     title,

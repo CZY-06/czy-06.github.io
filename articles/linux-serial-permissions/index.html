@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161923">
+  <meta name="description" content="能选到串口却提示 Permission denied？查清设备所属的用户组，给当前账号添加权限，再重新登录验证。">
+  <title>Linux 串口权限不足，怎么解决？ · HERO之家</title>
+  <link rel="preload" as="image" href="../../WallPaper/web/3537016317.webp">
+  <script src="../../wallpaper-bootstrap.js?v=3"></script>
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../appearance.css?v=10">
+  <script src="../../wallpapers.js?v=10" defer></script>
+</head>
+<body data-appearance="notes">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../">HERO之家</a>
+      <nav aria-label="主导航">
+        <a href="../../">首页</a>
+        <a href="../" aria-current="page">文章</a>
+        <a href="../../projects/">项目</a>
+        <a href="../../hero-home/">串口助手</a>
+        <a href="../../about/">关于</a>
+      </nav>
+      <a class="nav-github" href="https://github.com/CZY-06">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="article wrap">
+    <a class="back-link" href="../">← 返回文章列表</a>
+    <p class="article-meta">Linux / 串口调试 · <time datetime="2026-12-24">2026年12月24日</time></p>
+    <h1>Linux 串口权限不足，怎么解决？</h1>
+    <h2>为什么电脑能识别设备，却连不上？</h2>
+    <p>平时用 Linux 给开发板下载程序，或者用串口助手读取传感器数据时，经常会遇到这样的情况。USB 线已经接好，软件里也能选到串口，可一点击“连接”，就弹出一行报错。</p>
+    <pre><code class="language-text">Permission denied: '/dev/ttyACM1'</code></pre>
+    <p>这句话的意思是，程序没有权限打开这个串口。</p>
+    <p>Linux 会给串口分配一个设备文件。可以把它想成一扇门，路径告诉你门在哪里，权限决定谁能进。很多系统会把使用串口的权限交给一个用户组。遇到上面的报错，可以先查出哪个组有权限，再看自己的账号是否在这个组里。</p>
+    <h2>第一步　查串口属于哪个组</h2>
+    <p>打开终端，把下面的 <code>/dev/ttyACM1</code> 换成报错里显示的串口路径，按回车。</p>
+    <pre><code class="language-bash">ls -l /dev/ttyACM1</code></pre>
+    <p><code>ls</code> 用来查看文件，<code>-l</code> 是小写字母 L，表示显示详细信息。假设输出如下。</p>
+    <pre><code class="language-text">crw-rw---- 1 root dialout 166, 1 May 10 09:00 /dev/ttyACM1</code></pre>
+    <p>先看两个地方就够了。</p>
+    <ul>
+      <li><strong>第 4 列 <code>dialout</code></strong> 是这个串口所属的用户组。第 3 列的 <code>root</code> 是所有者，别把它填进组名。</li>
+      <li>把第一列拆成 <code>c | rw- | rw- | ---</code>。其中第二个 <code>rw-</code> 表示组里的用户可以读（<code>r</code>）和写（<code>w</code>）。</li>
+    </ul>
+    <p>如果提示 <code>No such file or directory</code>，说明这个路径没找到。先回到软件里确认串口名称，暂时不用改权限。</p>
+    <h2>第二步　查自己是否在这个组里</h2>
+    <p>在平时运行软件的普通用户终端里，依次输入下面两条命令。</p>
+    <pre><code class="language-bash">whoami
+groups</code></pre>
+    <p><code>whoami</code> 显示当前用户名，<code>groups</code> 列出当前会话所属的用户组。假设看到的是下面两行。</p>
+    <pre><code class="language-text">alex
+alex sudo</code></pre>
+    <p>第一行告诉我们用户名是 <code>alex</code>。第二行里找不到 <code>dialout</code>，所以接下来要把 <code>alex</code> 加入 <code>dialout</code>。</p>
+    <p>如果列表里已经有目标组，就跳过加组，检查软件是否选对了串口。若刚刚加过组，直接注销并重新登录。</p>
+    <h2>第三步　把用户加入串口组</h2>
+    <p>按上面的例子，命令写成这样。</p>
+    <pre><code class="language-bash">sudo usermod -aG dialout alex</code></pre>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>命令中的部分</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td><code>sudo</code></td><td>用管理员权限执行这一次操作</td></tr>
+          <tr><td><code>usermod</code></td><td>修改用户账号设置</td></tr>
+          <tr><td><code>-aG</code></td><td>把用户追加到指定组，保留原来的组。小写 <code>a</code> 不能漏</td></tr>
+          <tr><td><code>dialout</code></td><td>第一步查到的串口组名</td></tr>
+          <tr><td><code>alex</code></td><td>第二步查到的用户名</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>终端提示输入密码时，输入过程中通常不会显示字符，输完按回车即可。命令成功时通常没有输出。</p>
+    <blockquote><p>这项授权会持续生效，也会允许该账号访问同组的其他串口。只有确认该组用于串口访问、且组成员有读写权限时才执行。不要为了使用串口把账号加入 <code>root</code> 组。</p></blockquote>
+    <h2>第四步　让权限生效</h2>
+    <p>保存工作，<strong>注销当前 Linux 用户，再重新登录</strong>。重新打开终端，输入 <code>groups</code>。如果列表里已经出现串口组名，就重新打开软件，选择原来的串口，试一次连接。</p>
+    <h2>下次遇到同样的问题，照着填</h2>
+    <p>把每个 <code>【……】</code> 连同括号换成实际内容，逐行执行。第一行看第 4 列，第二行记下用户名，第三行查有没有这个组。只有缺少串口组权限时才执行最后一行。</p>
+    <pre><code class="language-text">ls -l 【报错里的串口路径】
+whoami
+groups
+sudo usermod -aG 【串口组名】 【用户名】</code></pre>
+    <p><strong>记住顺序就行</strong>　先填组名，再填用户名。加组后注销、重新登录，再用 <code>groups</code> 验证。</p>
+  </main>
+</body>
+</html>
